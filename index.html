@@ -569,6 +569,11 @@
       --accent-secondary-rgb: 251, 191, 36;
     }
 
+    .card-mechatech {
+      --accent-rgb: 34, 197, 94;
+      --accent-secondary-rgb: 74, 222, 128;
+    }
+
     .card-wordgame {
       --accent-rgb: 167, 139, 250;
       --accent-secondary-rgb: 196, 181, 253;
@@ -631,7 +636,8 @@
     .animate-card-14 { animation: fadeSlideUp 0.82s cubic-bezier(0.16, 1, 0.3, 1) 0.73s both; }
     .animate-card-15 { animation: fadeSlideUp 0.82s cubic-bezier(0.16, 1, 0.3, 1) 0.78s both; }
     .animate-card-16 { animation: fadeSlideUp 0.82s cubic-bezier(0.16, 1, 0.3, 1) 0.83s both; }
-    .animate-footer { animation: fadeSlideUp 0.82s cubic-bezier(0.16, 1, 0.3, 1) 0.88s both; }
+    .animate-card-17 { animation: fadeSlideUp 0.82s cubic-bezier(0.16, 1, 0.3, 1) 0.88s both; }
+    .animate-footer { animation: fadeSlideUp 0.82s cubic-bezier(0.16, 1, 0.3, 1) 0.93s both; }
 
     /* Custom Range Slider for Blur Pill */
     input[type='range'].blur-slider {
@@ -690,6 +696,7 @@
       .animate-card-14,
       .animate-card-15,
       .animate-card-16,
+      .animate-card-17,
       .animate-footer,
       .bg-media-layer {
         animation: none;
@@ -761,7 +768,7 @@
       <!-- Subtle Live Cosmic Badge -->
       <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.07] border border-white/[0.13] backdrop-blur-md text-xs font-medium text-amber-100/90 mb-4 shadow-sm">
         <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse shadow-[0_0_10px_rgba(251,191,36,0.95)]"></span>
-        <span id="backdrop-mode-label">Cosmic Galaxy Hub · 16 Destinations</span>
+        <span id="backdrop-mode-label">Cosmic Galaxy Hub · 17 Destinations</span>
       </div>
 
       <!-- CineSpotle Wordmark & Custom Spotlight Emblem -->
@@ -786,7 +793,7 @@
       </p>
     </header>
 
-    <!-- 16 Interactive Portal Tiles Grid -->
+    <!-- 17 Interactive Portal Tiles Grid -->
     <section
       id="portal-grid"
       aria-label="Game & Discovery Portals"
@@ -1657,18 +1664,67 @@
         </div>
       </a>
 
-      <!-- Portal 16: Word Game (Kept at Bottom) -->
+      <!-- Portal 16: MechaTech -->
       <a
         id="portal-16"
-        href="https://word-game-e9l.pages.dev/"
+        href="https://mechatech-5bg.pages.dev/"
         target="_blank"
         rel="noopener noreferrer"
         data-index="16"
+        data-name="MechaTech"
+        data-aura="rgba(34, 197, 94, 0.28)"
+        data-edge="rgba(34, 197, 94, 0.16)"
+        data-note="1108.73"
+        class="portal-card card-mechatech group p-6 w-full md:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] min-h-[244px] sm:min-h-[258px] animate-card-16"
+      >
+        <span class="card-glint" aria-hidden="true"></span>
+        <div class="relative z-10 flex items-start justify-between gap-4">
+          <div class="portal-icon-wrap w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-green-400/15 border border-green-300/35 flex items-center justify-center text-green-300 shadow-[0_8px_28px_rgba(34,197,94,0.3)]">
+            <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="4" y="4" width="20" height="20" rx="4.5" stroke="currentColor" stroke-width="1.8" />
+              <path d="M9.5 10.5L13 14L9.5 17.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M15 17.5H19" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+            </svg>
+          </div>
+          <span
+            title="Press key T to launch"
+            class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-white/[0.08] border border-white/[0.14] text-xs font-semibold text-slate-200 group-hover:border-green-300/55 group-hover:text-green-200 transition-colors"
+          >
+            T
+          </span>
+        </div>
+
+        <div class="relative z-10 mt-6">
+          <h2 class="font-display text-xl font-bold text-white tracking-tight group-hover:text-green-100 transition-colors">
+            MechaTech
+          </h2>
+          <p class="mt-2 text-sm text-slate-200/85 leading-relaxed">
+            13 coding mini-games across 13 languages, hacking, AI/ML &amp; a WPM code typing studio
+          </p>
+
+          <div class="mt-5 pt-4 border-t border-white/[0.1] flex items-center justify-between text-xs font-medium text-green-300">
+            <span class="tracking-wide uppercase text-[11px] font-semibold">Launch Portal</span>
+            <span class="portal-arrow inline-flex items-center justify-center w-7 h-7 rounded-full bg-green-400/20 text-green-200 group-hover:bg-green-400 group-hover:text-slate-950">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none">
+                <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Portal 17: Word Game (Kept at Bottom) -->
+      <a
+        id="portal-17"
+        href="https://word-game-e9l.pages.dev/"
+        target="_blank"
+        rel="noopener noreferrer"
+        data-index="17"
         data-name="Word Game"
         data-aura="rgba(167, 139, 250, 0.26)"
         data-edge="rgba(167, 139, 250, 0.16)"
         data-note="1174.66"
-        class="portal-card card-wordgame group p-6 w-full md:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] min-h-[244px] sm:min-h-[258px] animate-card-16"
+        class="portal-card card-wordgame group p-6 w-full md:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] min-h-[244px] sm:min-h-[258px] animate-card-17"
       >
         <span class="card-glint" aria-hidden="true"></span>
         <div class="relative z-10 flex items-start justify-between gap-4">
@@ -1718,7 +1774,8 @@
         <kbd class="px-1.5 py-0.5 rounded bg-white/[0.09] border border-white/[0.15] text-slate-100 font-sans">=</kbd>,
         <kbd class="px-1.5 py-0.5 rounded bg-white/[0.09] border border-white/[0.15] text-slate-100 font-sans">G</kbd>,
         <kbd class="px-1.5 py-0.5 rounded bg-white/[0.09] border border-white/[0.15] text-slate-100 font-sans">M</kbd>,
-        <kbd class="px-1.5 py-0.5 rounded bg-white/[0.09] border border-white/[0.15] text-slate-100 font-sans">A</kbd>, or
+        <kbd class="px-1.5 py-0.5 rounded bg-white/[0.09] border border-white/[0.15] text-slate-100 font-sans">A</kbd>,
+        <kbd class="px-1.5 py-0.5 rounded bg-white/[0.09] border border-white/[0.15] text-slate-100 font-sans">T</kbd>, or
         <kbd class="px-1.5 py-0.5 rounded bg-white/[0.09] border border-white/[0.15] text-slate-100 font-sans">W</kbd>
         to open any portal.
       </p>
@@ -2011,16 +2068,16 @@
 
       if (bgVideo) {
         bgVideo.addEventListener('playing', () => {
-          markVideoReady('Live Galaxy Video · 16 Destinations');
+          markVideoReady('Live Galaxy Video · 17 Destinations');
         });
         bgVideo.addEventListener('loadeddata', () => {
-          markVideoReady('Live Galaxy Video · 16 Destinations');
+          markVideoReady('Live Galaxy Video · 17 Destinations');
         });
         bgVideo.addEventListener('canplay', () => {
-          markVideoReady('Live Galaxy Video · 16 Destinations');
+          markVideoReady('Live Galaxy Video · 17 Destinations');
         });
         if (bgVideo.readyState >= 2) {
-          markVideoReady('Live Galaxy Video · 16 Destinations');
+          markVideoReady('Live Galaxy Video · 17 Destinations');
         }
       }
 
@@ -2040,11 +2097,11 @@
           bgVideo
             .play()
             .then(() => {
-              markVideoReady('Custom Video Active · 16 Destinations');
+              markVideoReady('Custom Video Active · 17 Destinations');
               showToast(`Loaded "${file.name}"`, 2200);
             })
             .catch(() => {
-              markVideoReady('Custom Video Ready · 16 Destinations');
+              markVideoReady('Custom Video Ready · 17 Destinations');
             });
         } catch (err) {
           showToast('Could not load that video file', 2200);
@@ -2600,9 +2657,12 @@
         } else if (e.key === 'a' || e.key === 'A') {
           e.preventDefault();
           launchPortalCard(document.getElementById('portal-15'));
-        } else if (e.key === 'w' || e.key === 'W') {
+        } else if (e.key === 't' || e.key === 'T') {
           e.preventDefault();
           launchPortalCard(document.getElementById('portal-16'));
+        } else if (e.key === 'w' || e.key === 'W') {
+          e.preventDefault();
+          launchPortalCard(document.getElementById('portal-17'));
         }
       });
 
