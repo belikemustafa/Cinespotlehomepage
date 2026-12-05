@@ -1,2705 +1,1743 @@
-<!DOCTYPE html>
-<html lang="en" class="dark">
+<!doctype html>
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CineSpotle — Explore Your Universe</title>
-
-  <!-- Modern Google Fonts: Plus Jakarta Sans & Outfit -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
-    rel="stylesheet"
-  />
-
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            display: ['"Plus Jakarta Sans"', 'sans-serif'],
-            sans: ['"Outfit"', '"Plus Jakarta Sans"', 'sans-serif'],
-          },
-          colors: {
-            cosmic: {
-              950: '#04050b',
-              900: '#090b14',
-              800: '#121629',
-            },
-          },
-        },
-      },
-    };
-  </script>
-
-  <style>
-    :root {
-      --bg-blur: 9px;
-      --aura-rgb: 245, 185, 95;
-      --aura-alpha: 0.14;
-      --edge-rgb: 129, 140, 248;
-      --edge-alpha: 0.06;
-      --parallax-x: 0px;
-      --parallax-y: 0px;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    html,
-    body {
-      margin: 0;
-      padding: 0;
-      min-height: 100%;
-      background-color: #04050b;
-      color: #f8fafc;
-      font-family: 'Outfit', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-    }
-
-    /* Full-Viewport Blurred Dark-but-Bright Galaxy Video Layer */
-    .bg-media-layer {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      overflow: hidden;
-      pointer-events: none;
-      background:
-        radial-gradient(ellipse at 50% 48%, #1d1538 0%, #0b0e1f 48%, #03040a 100%);
-      animation: pageReveal 1.05s cubic-bezier(0.16, 1, 0.3, 1) both;
-    }
-
-    @keyframes pageReveal {
-      from {
-        opacity: 0;
-        transform: scale(1.03);
-      }
-      to {
-        opacity: 1;
-        transform: scale(1);
-      }
-    }
-
-    .bg-media-filtered {
-      position: absolute;
-      inset: -6%;
-      width: 112%;
-      height: 112%;
-      filter: blur(var(--bg-blur)) brightness(0.88) contrast(1.14) saturate(1.32);
-      transform: translate3d(var(--parallax-x), var(--parallax-y), 0) scale(1.03);
-      transition: filter 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-      will-change: transform, filter;
-    }
-
-    #galaxy-fallback-canvas,
-    #bg-video {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    #galaxy-fallback-canvas {
-      z-index: 0;
-    }
-
-    #bg-video {
-      z-index: 1;
-      opacity: 0;
-      transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    #bg-video.is-playing {
-      opacity: 1;
-    }
-
-    /* Cinematic Dark Space Vignette — Keeps Edges Deep While Galaxy Glows Through */
-    .cosmic-vignette {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      pointer-events: none;
-      background:
-        radial-gradient(ellipse at 50% 44%, rgba(4, 5, 11, 0.08) 0%, rgba(4, 5, 11, 0.34) 60%, rgba(3, 4, 9, 0.78) 100%),
-        linear-gradient(180deg, rgba(4, 5, 11, 0.32) 0%, rgba(4, 5, 11, 0.06) 42%, rgba(4, 5, 11, 0.6) 100%);
-    }
-
-    /* Smoothly Interpolated Reactive Ambient Edge Wash */
-    .ambient-edge-wash {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      pointer-events: none;
-      background: radial-gradient(
-        circle at 50% 0%,
-        rgba(var(--edge-rgb), var(--edge-alpha)) 0%,
-        transparent 62%
-      );
-    }
-
-    /* Subtle Shooting Stars Overlay (Only Shooting Stars, No Static Stars) */
-    #shooting-stars-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 2;
-      pointer-events: none;
-      opacity: 0.85;
-      filter: blur(0.4px);
-    }
-
-    /* Softly Blurred Whisper-Light Cursor Dust Trail */
-    #sparkle-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 4;
-      pointer-events: none;
-      filter: blur(1.8px);
-      opacity: 0.6;
-    }
-
-    /* Soft Blurred Mouse-Following Ambient Aura */
-    #cursor-aura {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 520px;
-      height: 520px;
-      border-radius: 9999px;
-      pointer-events: none;
-      z-index: 3;
-      background: radial-gradient(
-        circle,
-        rgba(var(--aura-rgb), var(--aura-alpha)) 0%,
-        rgba(var(--aura-rgb), 0.04) 36%,
-        rgba(var(--aura-rgb), 0) 68%
-      );
-      filter: blur(28px);
-      transform: translate3d(-50%, -50%, 0);
-      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-      opacity: 0;
-      will-change: transform;
-    }
-
-    /* Softly Blurred Mouse-Following Circle & Core */
-    #magic-cursor-ring,
-    #magic-cursor-dot {
-      position: fixed;
-      top: 0;
-      left: 0;
-      border-radius: 9999px;
-      pointer-events: none;
-      opacity: 0;
-      will-change: transform, opacity;
-      display: none;
-    }
-
-    @media (hover: hover) and (pointer: fine) {
-      #magic-cursor-ring,
-      #magic-cursor-dot {
-        display: block;
-      }
-    }
-
-    #magic-cursor-ring {
-      z-index: 50;
-      width: 44px;
-      height: 44px;
-      border: 1px solid rgba(var(--aura-rgb), 0.25);
-      background: radial-gradient(
-        circle,
-        rgba(var(--aura-rgb), 0.3) 0%,
-        rgba(var(--aura-rgb), 0.1) 55%,
-        transparent 100%
-      );
-      filter: blur(8px);
-      box-shadow: 0 0 22px rgba(var(--aura-rgb), 0.22);
-      transition:
-        width 0.38s cubic-bezier(0.16, 1, 0.3, 1),
-        height 0.38s cubic-bezier(0.16, 1, 0.3, 1),
-        filter 0.38s ease,
-        border-color 0.38s ease,
-        box-shadow 0.38s ease,
-        opacity 0.4s ease;
-    }
-
-    #magic-cursor-ring.is-hovering {
-      width: 64px;
-      height: 64px;
-      filter: blur(11px);
-      border-color: rgba(var(--aura-rgb), 0.36);
-      box-shadow: 0 0 28px rgba(var(--aura-rgb), 0.28);
-    }
-
-    #magic-cursor-ring.is-clicking {
-      width: 34px;
-      height: 34px;
-      filter: blur(6px);
-    }
-
-    #magic-cursor-dot {
-      z-index: 51;
-      width: 10px;
-      height: 10px;
-      background: radial-gradient(
-        circle,
-        rgba(255, 250, 235, 0.78) 0%,
-        rgba(var(--aura-rgb), 0.3) 70%,
-        transparent 100%
-      );
-      filter: blur(2.6px);
-      box-shadow: 0 0 10px rgba(var(--aura-rgb), 0.35);
-      transition: opacity 0.35s ease, width 0.25s ease, height 0.25s ease;
-    }
-
-    #magic-cursor-dot.is-hovering {
-      width: 14px;
-      height: 14px;
-    }
-
-    /* Drag & Drop Video Overlay */
-    #video-drop-overlay {
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    #video-drop-overlay.is-visible {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    /* Portal Cards: Translucent Cosmic Glass, Smooth Spring Pop-Up & 3D Tilt */
-    .portal-card {
-      --mouse-x: 50%;
-      --mouse-y: 50%;
-      --tilt-x: 0deg;
-      --tilt-y: 0deg;
-      --lift-y: 0px;
-      --card-scale: 1;
-      --accent-rgb: 245, 158, 11;
-      --accent-secondary-rgb: 251, 191, 36;
-
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      border-radius: 1.5rem;
-      background: linear-gradient(
-        155deg,
-        rgba(18, 22, 38, 0.44) 0%,
-        rgba(10, 13, 24, 0.62) 100%
-      );
-      backdrop-filter: blur(14px) saturate(1.25);
-      -webkit-backdrop-filter: blur(14px) saturate(1.25);
-      border: 1px solid rgba(255, 255, 255, 0.13);
-      box-shadow:
-        0 18px 42px -16px rgba(0, 0, 0, 0.65),
-        inset 0 1px 0 0 rgba(255, 255, 255, 0.16);
-      transform-style: preserve-3d;
-      transform: perspective(1050px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) translate3d(0, var(--lift-y), 0) scale(var(--card-scale));
-      transition:
-        border-color 0.42s cubic-bezier(0.16, 1, 0.3, 1),
-        box-shadow 0.48s cubic-bezier(0.16, 1, 0.3, 1),
-        background 0.42s cubic-bezier(0.16, 1, 0.3, 1),
-        opacity 0.35s ease;
-      will-change: transform, box-shadow;
-      text-decoration: none;
-      overflow: hidden;
-    }
-
-    /* Refined Smooth Pop-Up State on Hover or Focus */
-    .portal-card:hover,
-    .portal-card:focus-visible,
-    .portal-card.is-highlighted {
-      border-color: rgba(var(--accent-rgb), 0.48);
-      background: linear-gradient(
-        155deg,
-        rgba(24, 30, 50, 0.6) 0%,
-        rgba(12, 16, 28, 0.74) 100%
-      );
-      box-shadow:
-        0 26px 52px -16px rgba(0, 0, 0, 0.78),
-        0 10px 28px -6px rgba(var(--accent-rgb), 0.22),
-        0 0 0 1px rgba(var(--accent-secondary-rgb), 0.2),
-        inset 0 1px 0 0 rgba(255, 255, 255, 0.22);
-      outline: none;
-      z-index: 5;
-    }
-
-    /* Subtle Mouse-Tracking Radial Spotlight Sheen */
-    .portal-card::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      background: radial-gradient(
-        360px circle at var(--mouse-x) var(--mouse-y),
-        rgba(var(--accent-secondary-rgb), 0.14),
-        rgba(var(--accent-rgb), 0.05) 45%,
-        transparent 75%
-      );
-      opacity: 0;
-      transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1);
-      pointer-events: none;
-      z-index: 1;
-    }
-
-    .portal-card:hover::before,
-    .portal-card:focus-visible::before,
-    .portal-card.is-highlighted::before {
-      opacity: 1;
-    }
-
-    /* Subtle Bottom Rim Glow Inside Card */
-    .portal-card::after {
-      content: '';
-      position: absolute;
-      left: 16%;
-      right: 16%;
-      bottom: -1px;
-      height: 2px;
-      background: linear-gradient(
-        90deg,
-        transparent,
-        rgba(var(--accent-secondary-rgb), 0.58),
-        transparent
-      );
-      opacity: 0;
-      transform: scaleX(0.35);
-      transition:
-        opacity 0.42s cubic-bezier(0.16, 1, 0.3, 1),
-        transform 0.52s cubic-bezier(0.16, 1, 0.3, 1);
-      pointer-events: none;
-      z-index: 2;
-    }
-
-    .portal-card:hover::after,
-    .portal-card:focus-visible::after,
-    .portal-card.is-highlighted::after {
-      opacity: 1;
-      transform: scaleX(1);
-    }
-
-    /* Gentle Satin Sheen Sweep on Hover */
-    .card-glint {
-      position: absolute;
-      top: -120%;
-      left: -80%;
-      width: 65%;
-      height: 320%;
-      background: linear-gradient(
-        90deg,
-        transparent 0%,
-        rgba(255, 255, 255, 0.055) 50%,
-        transparent 100%
-      );
-      transform: rotate(26deg);
-      pointer-events: none;
-      z-index: 2;
-      opacity: 0;
-    }
-
-    .portal-card:hover .card-glint {
-      animation: cardGlintSweep 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    @keyframes cardGlintSweep {
-      0% {
-        opacity: 0;
-        transform: translateX(0) rotate(26deg);
-      }
-      20% {
-        opacity: 1;
-      }
-      100% {
-        opacity: 0;
-        transform: translateX(340%) rotate(26deg);
-      }
-    }
-
-    /* Highlighted Version 2 (Featured) Portal Card */
-    .portal-card.portal-featured {
-      border-color: rgba(var(--accent-rgb), 0.5);
-      background: linear-gradient(
-        155deg,
-        rgba(28, 32, 58, 0.58) 0%,
-        rgba(12, 16, 30, 0.72) 100%
-      );
-      box-shadow:
-        0 20px 46px -14px rgba(0, 0, 0, 0.72),
-        0 0 28px -6px rgba(var(--accent-rgb), 0.26),
-        0 0 0 1px rgba(var(--accent-secondary-rgb), 0.2),
-        inset 0 1px 0 0 rgba(var(--accent-secondary-rgb), 0.34);
-    }
-
-    .portal-card.portal-featured:hover,
-    .portal-card.portal-featured:focus-visible,
-    .portal-card.portal-featured.is-highlighted {
-      border-color: rgba(var(--accent-secondary-rgb), 0.75);
-      box-shadow:
-        0 28px 56px -14px rgba(0, 0, 0, 0.8),
-        0 12px 34px -4px rgba(var(--accent-rgb), 0.36),
-        0 0 0 1px rgba(var(--accent-secondary-rgb), 0.34),
-        inset 0 1px 0 0 rgba(255, 255, 255, 0.28);
-    }
-
-    .featured-top-glow {
-      position: absolute;
-      top: 0;
-      left: 12%;
-      right: 12%;
-      height: 2px;
-      border-radius: 9999px;
-      background: linear-gradient(
-        90deg,
-        transparent,
-        rgba(var(--accent-secondary-rgb), 0.92),
-        rgba(var(--accent-rgb), 0.92),
-        transparent
-      );
-      box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.55);
-      pointer-events: none;
-      z-index: 3;
-    }
-
-    .featured-ambient-fill {
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      background: radial-gradient(
-        circle at 86% 12%,
-        rgba(var(--accent-rgb), 0.18) 0%,
-        rgba(var(--accent-secondary-rgb), 0.05) 38%,
-        transparent 72%
-      );
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    /* Card Theme Accents */
-    .card-movies {
-      --accent-rgb: 129, 140, 248;
-      --accent-secondary-rgb: 165, 180, 252;
-    }
-
-    .card-movies-v2 {
-      --accent-rgb: 168, 85, 247;
-      --accent-secondary-rgb: 192, 132, 252;
-    }
-
-    .card-pokemon {
-      --accent-rgb: 56, 189, 248;
-      --accent-secondary-rgb: 52, 211, 153;
-    }
-
-    .card-watchthat {
-      --accent-rgb: 251, 191, 36;
-      --accent-secondary-rgb: 253, 224, 71;
-    }
-
-    .card-watchthattoo {
-      --accent-rgb: 232, 121, 249;
-      --accent-secondary-rgb: 240, 171, 252;
-    }
-
-    .card-wouldplaythat {
-      --accent-rgb: 96, 165, 250;
-      --accent-secondary-rgb: 147, 197, 253;
-    }
-
-    .card-wouldreadthat {
-      --accent-rgb: 250, 204, 21;
-      --accent-secondary-rgb: 254, 240, 138;
-    }
-
-    .card-cinepalette {
-      --accent-rgb: 52, 211, 153;
-      --accent-secondary-rgb: 110, 231, 183;
-    }
-
-    .card-choicegame {
-      --accent-rgb: 251, 113, 133;
-      --accent-secondary-rgb: 253, 164, 175;
-    }
-
-    .card-cricketgame {
-      --accent-rgb: 251, 146, 60;
-      --accent-secondary-rgb: 253, 186, 116;
-    }
-
-    .card-footballcard {
-      --accent-rgb: 34, 211, 238;
-      --accent-secondary-rgb: 103, 232, 249;
-    }
-
-    .card-amongus {
-      --accent-rgb: 248, 113, 113;
-      --accent-secondary-rgb: 252, 165, 165;
-    }
-
-    .card-minigames {
-      --accent-rgb: 163, 230, 53;
-      --accent-secondary-rgb: 190, 242, 100;
-    }
-
-    .card-mapsgame {
-      --accent-rgb: 45, 212, 191;
-      --accent-secondary-rgb: 94, 234, 212;
-    }
-
-    .card-guessasap {
-      --accent-rgb: 245, 158, 11;
-      --accent-secondary-rgb: 251, 191, 36;
-    }
-
-    .card-mechatech {
-      --accent-rgb: 34, 197, 94;
-      --accent-secondary-rgb: 74, 222, 128;
-    }
-
-    .card-wordgame {
-      --accent-rgb: 167, 139, 250;
-      --accent-secondary-rgb: 196, 181, 253;
-    }
-
-    /* Icon & Arrow Transitions on Card Hover */
-    .portal-icon-wrap {
-      transition:
-        transform 0.46s cubic-bezier(0.16, 1, 0.3, 1),
-        box-shadow 0.42s ease,
-        background-color 0.38s ease,
-        border-color 0.38s ease;
-    }
-
-    .portal-card:hover .portal-icon-wrap,
-    .portal-card:focus-visible .portal-icon-wrap,
-    .portal-card.is-highlighted .portal-icon-wrap {
-      transform: translateY(-2px) scale(1.06);
-    }
-
-    .portal-arrow {
-      transition:
-        transform 0.42s cubic-bezier(0.16, 1, 0.3, 1),
-        background-color 0.35s ease,
-        color 0.35s ease;
-    }
-
-    .portal-card:hover .portal-arrow,
-    .portal-card:focus-visible .portal-arrow,
-    .portal-card.is-highlighted .portal-arrow {
-      transform: translateX(3px);
-    }
-
-    /* Smooth Staggered Entrance Animations */
-    @keyframes fadeSlideUp {
-      from {
-        opacity: 0;
-        transform: translate3d(0, 22px, 0) scale(0.985);
-      }
-      to {
-        opacity: 1;
-        transform: translate3d(0, 0, 0) scale(1);
-      }
-    }
-
-    .animate-hero { animation: fadeSlideUp 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.04s both; }
-    .animate-card-1 { animation: fadeSlideUp 0.82s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both; }
-    .animate-card-2 { animation: fadeSlideUp 0.82s cubic-bezier(0.16, 1, 0.3, 1) 0.13s both; }
-    .animate-card-3 { animation: fadeSlideUp 0.82s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both; }
-    .animate-card-4 { animation: fadeSlideUp 0.82s cubic-bezier(0.16, 1, 0.3, 1) 0.23s both; }
-    .animate-card-5 { animation: fadeSlideUp 0.82s cubic-bezier(0.16, 1, 0.3, 1) 0.28s both; }
-    .animate-card-6 { animation: fadeSlideUp 0.82s cubic-bezier(0.16, 1, 0.3, 1) 0.33s both; }
-    .animate-card-7 { animation: fadeSlideUp 0.82s cubic-bezier(0.16, 1, 0.3, 1) 0.38s both; }
-    .animate-card-8 { animation: fadeSlideUp 0.82s cubic-bezier(0.16, 1, 0.3, 1) 0.43s both; }
-    .animate-card-9 { animation: fadeSlideUp 0.82s cubic-bezier(0.16, 1, 0.3, 1) 0.48s both; }
-    .animate-card-10 { animation: fadeSlideUp 0.82s cubic-bezier(0.16, 1, 0.3, 1) 0.53s both; }
-    .animate-card-11 { animation: fadeSlideUp 0.82s cubic-bezier(0.16, 1, 0.3, 1) 0.58s both; }
-    .animate-card-12 { animation: fadeSlideUp 0.82s cubic-bezier(0.16, 1, 0.3, 1) 0.63s both; }
-    .animate-card-13 { animation: fadeSlideUp 0.82s cubic-bezier(0.16, 1, 0.3, 1) 0.68s both; }
-    .animate-card-14 { animation: fadeSlideUp 0.82s cubic-bezier(0.16, 1, 0.3, 1) 0.73s both; }
-    .animate-card-15 { animation: fadeSlideUp 0.82s cubic-bezier(0.16, 1, 0.3, 1) 0.78s both; }
-    .animate-card-16 { animation: fadeSlideUp 0.82s cubic-bezier(0.16, 1, 0.3, 1) 0.83s both; }
-    .animate-card-17 { animation: fadeSlideUp 0.82s cubic-bezier(0.16, 1, 0.3, 1) 0.88s both; }
-    .animate-footer { animation: fadeSlideUp 0.82s cubic-bezier(0.16, 1, 0.3, 1) 0.93s both; }
-
-    /* Custom Range Slider for Blur Pill */
-    input[type='range'].blur-slider {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 78px;
-      height: 4px;
-      border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.2);
-      outline: none;
-      cursor: pointer;
-    }
-
-    input[type='range'].blur-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 14px;
-      height: 14px;
-      border-radius: 9999px;
-      background: #fde68a;
-      border: 2px solid #0f172a;
-      box-shadow: 0 0 10px rgba(251, 191, 36, 0.7);
-      cursor: pointer;
-      transition: transform 0.2s ease;
-    }
-
-    input[type='range'].blur-slider::-webkit-slider-thumb:hover {
-      transform: scale(1.18);
-    }
-
-    input[type='range'].blur-slider::-moz-range-thumb {
-      width: 14px;
-      height: 14px;
-      border-radius: 9999px;
-      background: #fde68a;
-      border: 2px solid #0f172a;
-      box-shadow: 0 0 10px rgba(251, 191, 36, 0.7);
-      cursor: pointer;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .animate-hero,
-      .animate-card-1,
-      .animate-card-2,
-      .animate-card-3,
-      .animate-card-4,
-      .animate-card-5,
-      .animate-card-6,
-      .animate-card-7,
-      .animate-card-8,
-      .animate-card-9,
-      .animate-card-10,
-      .animate-card-11,
-      .animate-card-12,
-      .animate-card-13,
-      .animate-card-14,
-      .animate-card-15,
-      .animate-card-16,
-      .animate-card-17,
-      .animate-footer,
-      .bg-media-layer {
-        animation: none;
-      }
-      .portal-card,
-      .portal-icon-wrap,
-      .portal-arrow {
-        transition: none;
-      }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CineSpotle — Night Flower Valley</title>
+<meta name="description" content="Explore seventeen curated worlds of cinema, games, books, and daily challenges. Wander through a night valley of glowing flowers that grows as you move.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Antonio:wght@400&family=Manrope:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --u:min(calc(100vw/1600),calc(100vh/900));
+  --cream:#f5efe2;
+  --ink:#151510;
+  --vel:0;
+  --ease-silk:cubic-bezier(0.16,1,0.3,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;overflow:hidden}
+body{
+  color:var(--cream);
+  font-family:Manrope,system-ui,-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  user-select:none;
+}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+/* ---------- 3D Night Flower Valley Stage ---------- */
+#valley{position:fixed;inset:0;z-index:0;background:#020306}
+.js-canvas-container{position:absolute;inset:0}
+.js-canvas-container canvas{display:block;width:100%!important;height:100%!important}
+.lil-gui{display:none!important}
+
+/* Speed-reactive vignette & subtle split-RGB atmospheric film veil */
+.valley-vignette{
+  position:fixed;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
+  background:radial-gradient(
+    ellipse at 50% 50%,
+    rgba(0,0,0,0) calc(46% - var(--vel)*14%),
+    rgba(2,4,8,calc(0.54 + var(--vel)*0.22)) 84%,
+    rgba(0,0,0,calc(0.86 + var(--vel)*0.1)) 100%
+  );
+  transition:opacity 0.6s ease;
+}
+
+/* ---------- Fixed Editorial Interface (Fernhollow Layout) ---------- */
+.ui{
+  position:fixed;
+  inset:0;
+  z-index:2;
+  pointer-events:none;
+  opacity:0;
+  transition:opacity 1.6s ease;
+}
+.ui.on{opacity:1}
+.ui a,.ui button{pointer-events:auto}
+
+header{
+  position:absolute;
+  left:0;
+  right:0;
+  top:0;
+  z-index:6;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:calc(24*var(--u)) calc(44*var(--u)) 0;
+}
+.logo{
+  font-size:calc(26*var(--u));
+  font-weight:500;
+  letter-spacing:-.02em;
+  transition:opacity .25s ease;
+}
+.logo:hover{opacity:.76}
+
+nav{
+  display:flex;
+  align-items:center;
+  gap:calc(44*var(--u));
+  font-size:calc(14.5*var(--u));
+  font-weight:500;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+}
+nav a:not(.pill),
+nav button:not(.pill){
+  text-transform:uppercase;
+  letter-spacing:.16em;
+  transition:opacity .2s ease;
+}
+nav a:not(.pill):hover,
+nav button:not(.pill):hover{opacity:.6}
+
+.pill{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  height:calc(46*var(--u));
+  padding:0 calc(26*var(--u));
+  border-radius:99px;
+  background:var(--cream);
+  color:var(--ink);
+  font-size:calc(14.5*var(--u));
+  font-weight:500;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  transition:transform .25s var(--ease-silk),opacity .25s ease,background .25s ease;
+}
+.pill:hover{transform:translateY(-1px)}
+
+/* ---------- Centered Hero ---------- */
+.hero{
+  position:absolute;
+  left:0;
+  right:0;
+  top:50%;
+  transform:translateY(-46%);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+  padding:calc(36*var(--u)) calc(44*var(--u));
+  transition:opacity .7s var(--ease-silk),transform .75s var(--ease-silk);
+}
+.hero::before{
+  content:'';
+  position:absolute;
+  inset:-18% 12% -14%;
+  z-index:-1;
+  pointer-events:none;
+  background:radial-gradient(ellipse at 50% 54%,rgba(2,4,7,.62) 0%,rgba(2,4,7,.32) 48%,rgba(2,4,7,0) 76%);
+}
+body.portals-open .hero{
+  opacity:0;
+  transform:translateY(-54%) scale(0.97);
+  pointer-events:none;
+}
+body.portals-open .hero a,
+body.portals-open .hero button{pointer-events:none}
+
+h1{
+  font:400 calc(158*var(--u))/.92 Antonio,"Arial Narrow",sans-serif;
+  letter-spacing:-.012em;
+  white-space:nowrap;
+  text-shadow:0 10px 54px rgba(0,0,0,0.72);
+}
+.cap{
+  margin-top:calc(48*var(--u));
+  font-size:calc(20*var(--u));
+  line-height:1.3;
+  color:var(--cream);
+  text-shadow:0 2px 14px rgba(0,0,0,0.92),0 6px 32px rgba(0,0,0,0.78);
+}
+.go{
+  display:grid;
+  place-items:center;
+  margin-top:calc(34*var(--u));
+  width:calc(58*var(--u));
+  height:calc(58*var(--u));
+  border:1.5px solid var(--cream);
+  border-radius:50%;
+  background:rgba(0,0,0,.18);
+  backdrop-filter:blur(4px);
+  -webkit-backdrop-filter:blur(4px);
+  transition:background .3s var(--ease-silk),color .3s var(--ease-silk),transform .35s var(--ease-silk);
+}
+.go:hover{
+  background:var(--cream);
+  color:var(--ink);
+  transform:scale(1.06);
+}
+.go svg{
+  width:calc(22*var(--u));
+  height:calc(22*var(--u));
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.6;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  transition:transform .3s var(--ease-silk);
+}
+.go:hover svg{transform:translateX(2px)}
+
+/* ---------- Bottom-Right Wander Prompt & Sound Toggle ---------- */
+.corner{
+  position:absolute;
+  right:calc(44*var(--u));
+  bottom:calc(44*var(--u));
+  z-index:6;
+  display:flex;
+  align-items:center;
+  gap:calc(18*var(--u));
+  font-size:calc(12.5*var(--u));
+  font-weight:500;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+}
+.corner i{
+  width:1px;
+  height:calc(26*var(--u));
+  background:rgba(245,239,226,.45);
+}
+.sound{
+  display:grid;
+  place-items:center;
+  width:calc(28*var(--u));
+  height:calc(28*var(--u));
+  transition:opacity .2s ease,transform .25s ease;
+}
+.sound:hover{opacity:.72;transform:scale(1.06)}
+.sound svg{
+  width:100%;
+  height:100%;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.5;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.sound .w{transition:opacity .3s ease}
+.sound .x{transition:opacity .3s ease}
+.sound[aria-pressed="false"] .w{opacity:0}
+.sound[aria-pressed="true"] .x{opacity:0}
+
+/* ---------- Minimalistic Portals Sanctuary (Revealed Over Dispersed Valley) ---------- */
+.portals-overlay{
+  position:fixed;
+  inset:0;
+  z-index:4;
+  display:flex;
+  flex-direction:column;
+  background:radial-gradient(circle at 50% 24%,rgba(8,11,10,0.48),rgba(2,3,5,0.86) 78%);
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+  will-change:opacity;
+  transition:opacity .52s var(--ease-silk),visibility 0s linear .52s;
+}
+body.portals-open .portals-overlay{
+  opacity:1;
+  visibility:visible;
+  pointer-events:auto;
+  transition:opacity .52s var(--ease-silk),visibility 0s linear 0s;
+}
+body:not(.portals-open) .portals-overlay a,
+body:not(.portals-open) .portals-overlay button{pointer-events:none}
+
+.portals-scroll{
+  flex:1;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  padding:calc(104*var(--u)) calc(44*var(--u)) calc(110*var(--u));
+  scrollbar-width:thin;
+  scrollbar-color:rgba(245,239,226,.22) transparent;
+}
+.portals-inner{
+  max-width:1320px;
+  margin:0 auto;
+  transform:translateY(18px);
+  transition:transform .58s var(--ease-silk);
+}
+body.portals-open .portals-inner{transform:translateY(0)}
+
+.portals-top{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:1.25rem;
+  padding-bottom:1.5rem;
+  margin-bottom:1.85rem;
+  border-bottom:1px solid rgba(245,239,226,.16);
+}
+.portals-eyebrow{
+  font-size:11px;
+  font-weight:500;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+  color:rgba(245,239,226,.58);
+  margin-bottom:0.45rem;
+}
+.portals-heading{
+  font:400 clamp(40px,5.2vw,68px)/.94 Antonio,"Arial Narrow",sans-serif;
+  letter-spacing:-.01em;
+  color:var(--cream);
+}
+
+.portals-controls{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:0.55rem;
+}
+.filter-tab{
+  height:36px;
+  padding:0 15px;
+  border-radius:99px;
+  border:1px solid rgba(245,239,226,.18);
+  font-size:11.5px;
+  font-weight:500;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:rgba(245,239,226,.78);
+  background:rgba(10,12,11,.45);
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+  transition:background .25s ease,color .25s ease,border-color .25s ease;
+}
+.filter-tab:hover{border-color:rgba(245,239,226,.48);color:var(--cream)}
+.filter-tab.active{
+  background:var(--cream);
+  color:var(--ink);
+  border-color:var(--cream);
+}
+.back-valley-btn{
+  height:36px;
+  padding:0 15px;
+  border-radius:99px;
+  border:1px solid rgba(245,239,226,.28);
+  font-size:11.5px;
+  font-weight:500;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--cream);
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  transition:background .25s ease,color .25s ease;
+}
+.back-valley-btn:hover{background:var(--cream);color:var(--ink)}
+
+.portals-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:16px;
+}
+
+.portal-card{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  min-height:178px;
+  padding:22px 22px 20px;
+  border-radius:16px;
+  background:rgba(9,11,10,.58);
+  border:1px solid rgba(245,239,226,.13);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  transition:
+    transform .42s var(--ease-silk),
+    border-color .3s ease,
+    background .3s ease,
+    box-shadow .42s var(--ease-silk);
+}
+.portal-card:hover{
+  transform:translateY(-4px);
+  border-color:rgba(245,239,226,.46);
+  background:rgba(16,18,15,.74);
+  box-shadow:0 24px 48px rgba(0,0,0,.5);
+}
+.portal-card.is-hidden{display:none}
+
+.portal-meta{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:16px;
+}
+.portal-num{
+  font:400 22px/1 Antonio,"Arial Narrow",sans-serif;
+  letter-spacing:.04em;
+  color:rgba(245,239,226,.55);
+}
+.portal-meta-right{
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.portal-tag{
+  font-size:10px;
+  font-weight:500;
+  letter-spacing:.15em;
+  text-transform:uppercase;
+  color:rgba(245,239,226,.7);
+  padding:4px 9px;
+  border-radius:99px;
+  border:1px solid rgba(245,239,226,.18);
+}
+.portal-tag.is-new{
+  background:rgba(245,239,226,.12);
+  border-color:rgba(245,239,226,.34);
+  color:var(--cream);
+}
+.portal-key{
+  display:inline-grid;
+  place-items:center;
+  min-width:24px;
+  height:24px;
+  padding:0 6px;
+  border-radius:6px;
+  border:1px solid rgba(245,239,226,.16);
+  font-size:10.5px;
+  font-weight:500;
+  color:rgba(245,239,226,.65);
+}
+
+.portal-title{
+  font-size:19px;
+  font-weight:500;
+  letter-spacing:-.015em;
+  line-height:1.25;
+  color:var(--cream);
+}
+.portal-desc{
+  margin-top:8px;
+  font-size:13.5px;
+  line-height:1.48;
+  color:rgba(245,239,226,.66);
+}
+
+.portal-foot{
+  margin-top:18px;
+  padding-top:14px;
+  border-top:1px solid rgba(245,239,226,.1);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  font-size:11px;
+  font-weight:500;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:rgba(245,239,226,.72);
+}
+.portal-arrow{
+  width:32px;
+  height:32px;
+  border-radius:50%;
+  border:1px solid rgba(245,239,226,.34);
+  display:grid;
+  place-items:center;
+  color:var(--cream);
+  transition:background .28s var(--ease-silk),color .28s var(--ease-silk),border-color .28s ease,transform .28s var(--ease-silk);
+}
+.portal-card:hover .portal-arrow{
+  background:var(--cream);
+  color:var(--ink);
+  border-color:var(--cream);
+  transform:translateX(2px);
+}
+.portal-arrow svg{
+  width:14px;
+  height:14px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.7;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+
+.portals-shortcut-note{
+  margin-top:24px;
+  text-align:center;
+  font-size:11.5px;
+  letter-spacing:.1em;
+  color:rgba(245,239,226,.46);
+}
+
+/* ---------- Toast ---------- */
+.toast{
+  position:fixed;
+  top:24px;
+  left:50%;
+  transform:translate(-50%,-14px);
+  z-index:10;
+  padding:10px 18px;
+  border-radius:99px;
+  background:rgba(15,16,13,.88);
+  border:1px solid rgba(245,239,226,.24);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  font-size:12px;
+  font-weight:500;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:var(--cream);
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .3s ease,transform .35s var(--ease-silk);
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- Loader (Pulsing 9u Cream Dot) ---------- */
+.loader{
+  position:fixed;
+  inset:0;
+  z-index:20;
+  display:grid;
+  place-items:center;
+  background:#000;
+  transition:opacity 1s ease;
+  pointer-events:none;
+}
+.loader.gone{opacity:0}
+.loader span{
+  width:calc(9*var(--u));
+  height:calc(9*var(--u));
+  min-width:6px;
+  min-height:6px;
+  border-radius:50%;
+  background:var(--cream);
+  animation:pulse 1.2s ease-in-out infinite;
+}
+@keyframes pulse{50%{transform:scale(.4);opacity:.4}}
+
+a:focus-visible,button:focus-visible{outline:2px solid var(--cream);outline-offset:3px}
+
+/* ---------- Responsive: Tablet & Phones (820px and below) ---------- */
+@media (max-width:1060px){
+  .portals-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+@media (max-width:820px){
+  :root{--u:1px}
+  header{padding:18px 18px 0}
+  .logo{font-size:22px}
+  nav a:not(.pill),
+  nav button:not(.pill){display:none}
+  .pill{height:40px;padding:0 18px;font-size:12px;letter-spacing:.12em}
+  .hero{left:20px;right:20px}
+  h1{font-size:clamp(64px,19vw,96px);white-space:normal}
+  .cap{margin-top:28px;font-size:17px}
+  .go{margin-top:26px;width:54px;height:54px}
+  .go svg{width:20px;height:20px}
+  .corner{
+    left:20px;
+    right:20px;
+    bottom:calc(30px + env(safe-area-inset-bottom,0px));
+    justify-content:center;
+    gap:16px;
+    font-size:11px;
+  }
+  .corner i{height:22px}
+  .sound{width:26px;height:26px}
+  .portals-scroll{padding:84px 18px 96px}
+  .portals-grid{grid-template-columns:1fr;gap:12px}
+  .portal-key,.portals-shortcut-note{display:none}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .loader span{animation:none}
+  .ui,.hero,.portals-overlay,.portals-inner{transition-duration:0.01ms!important}
+}
+</style>
 </head>
-<body class="relative min-h-screen flex flex-col justify-between selection:bg-amber-400/30 selection:text-amber-100">
-  <!-- Full-Viewport Blurred Dark-but-Bright Galaxy Video Background -->
-  <div class="bg-media-layer" aria-hidden="true">
-    <div class="bg-media-filtered">
-      <canvas id="galaxy-fallback-canvas" aria-hidden="true"></canvas>
-      <video
-        id="bg-video"
-        autoplay
-        muted
-        loop
-        playsinline
-        preload="auto"
-        poster="galaxy-poster.jpg"
-      >
-        <source src="galaxy-bg.mp4" type="video/mp4" />
-        <source src="12336972-hd_1920_1028_60fps.mp4" type="video/mp4" />
-        <source src="video_1.mp4" type="video/mp4" />
-      </video>
-    </div>
+<body>
+
+  <!-- Interactive 3D Night Flower Valley Canvas -->
+  <div id="valley" aria-hidden="true">
+    <div class="js-canvas-container" id="canvasContainer"></div>
   </div>
+  <div class="valley-vignette" aria-hidden="true"></div>
 
-  <!-- Vignette & Subtle Reactive Ambient Edge Wash -->
-  <div class="cosmic-vignette" aria-hidden="true"></div>
-  <div class="ambient-edge-wash" aria-hidden="true"></div>
-
-  <!-- Occasional Shooting Stars Overlay (No Static Stars) -->
-  <canvas id="shooting-stars-canvas" aria-hidden="true"></canvas>
-
-  <!-- Soft Blurred Ambient Cursor Aura, Dust Trail & Blurred Magic Cursor Circle -->
-  <div id="cursor-aura" aria-hidden="true"></div>
-  <canvas id="sparkle-canvas" aria-hidden="true"></canvas>
-  <div id="magic-cursor-ring" aria-hidden="true"></div>
-  <div id="magic-cursor-dot" aria-hidden="true"></div>
-
-  <!-- Drag & Drop Video Overlay -->
-  <div
-    id="video-drop-overlay"
-    class="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/75 backdrop-blur-md p-6"
-    aria-hidden="true"
-  >
-    <div class="max-w-md w-full rounded-3xl border-2 border-dashed border-amber-300/60 bg-slate-900/80 p-8 text-center shadow-2xl">
-      <div class="mx-auto mb-4 w-14 h-14 rounded-2xl bg-amber-400/15 border border-amber-300/35 flex items-center justify-center text-amber-300">
-        <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none">
-          <rect x="3" y="5" width="13" height="14" rx="2.5" stroke="currentColor" stroke-width="1.7" />
-          <path d="M16 9.5L21 6.8V17.2L16 14.5V9.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
-        </svg>
-      </div>
-      <p class="font-display text-lg font-bold text-white">Drop Your Background Video</p>
-      <p class="mt-1 text-sm text-slate-300">Release an .mp4 or .webm file to play it softly blurred behind CineSpotle</p>
-    </div>
-  </div>
-
-  <!-- Main Centered Hub Content -->
-  <main class="relative z-10 flex-1 flex flex-col items-center justify-center w-full max-w-6xl mx-auto px-5 sm:px-8 pt-10 sm:pt-14 pb-24">
-    <!-- Hero Header -->
-    <header class="text-center max-w-2xl mx-auto mb-9 sm:mb-12 animate-hero">
-      <!-- Subtle Live Cosmic Badge -->
-      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.07] border border-white/[0.13] backdrop-blur-md text-xs font-medium text-amber-100/90 mb-4 shadow-sm">
-        <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse shadow-[0_0_10px_rgba(251,191,36,0.95)]"></span>
-        <span id="backdrop-mode-label">Cosmic Galaxy Hub · 17 Destinations</span>
-      </div>
-
-      <!-- CineSpotle Wordmark & Custom Spotlight Emblem -->
-      <div class="flex items-center justify-center gap-3.5 mb-3">
-        <div class="relative flex items-center justify-center w-11 h-11 sm:w-13 sm:h-13 rounded-2xl bg-gradient-to-br from-amber-300/25 via-indigo-400/20 to-pink-500/20 border border-white/25 shadow-[0_0_36px_rgba(251,191,36,0.28)]">
-          <svg class="w-6 h-6 sm:w-7 sm:h-7 text-amber-300" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="14" cy="14" r="10.5" stroke="currentColor" stroke-width="1.75" stroke-opacity="0.9" />
-            <circle cx="14" cy="14" r="4.2" fill="currentColor" />
-            <path d="M14 2.5V6M14 22V25.5M2.5 14H6M22 14H25.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
-            <circle cx="19.5" cy="8.5" r="1.4" fill="#FEF3C7" />
-          </svg>
-        </div>
-
-        <h1 class="font-display text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.55)]">
-          Cine<span class="bg-gradient-to-r from-amber-200 via-pink-300 to-indigo-300 bg-clip-text text-transparent">Spotle</span>
-        </h1>
-      </div>
-
-      <!-- Welcoming Tagline -->
-      <p class="text-base sm:text-lg text-slate-200/90 font-normal leading-relaxed max-w-lg mx-auto drop-shadow-[0_2px_12px_rgba(0,0,0,0.6)]">
-        Choose your daily challenge, discover your next watch, or jump into a game
-      </p>
+  <!-- Editorial Interface Layer -->
+  <div class="ui" id="ui">
+    <header>
+      <a class="logo" href="#valley" id="logoBtn" aria-label="CineSpotle Home">CineSpotle</a>
+      <nav aria-label="Main">
+        <button type="button" data-open-portals="all">Portals</button>
+        <button type="button" data-open-portals="cinema">Cinema</button>
+        <button type="button" data-open-portals="games">Games</button>
+        <button type="button" class="pill" id="explorePill" data-open-portals="all">Explore all</button>
+      </nav>
     </header>
 
-    <!-- 17 Interactive Portal Tiles Grid -->
-    <section
-      id="portal-grid"
-      aria-label="Game & Discovery Portals"
-      class="w-full flex flex-wrap justify-center gap-5 sm:gap-6"
-    >
-      <!-- Portal 1: Movies, TV Series and Anime (v1) -->
-      <a
-        id="portal-1"
-        href="https://movies-5dw.pages.dev/"
-        target="_blank"
-        rel="noopener noreferrer"
-        data-index="1"
-        data-name="Movies, TV Series and Anime"
-        data-aura="rgba(129, 140, 248, 0.26)"
-        data-edge="rgba(129, 140, 248, 0.16)"
-        data-note="523.25"
-        class="portal-card card-movies group p-6 w-full md:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] min-h-[244px] sm:min-h-[258px] animate-card-1"
-      >
-        <span class="card-glint" aria-hidden="true"></span>
-        <div class="relative z-10 flex items-start justify-between gap-4">
-          <div class="portal-icon-wrap w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-indigo-400/15 border border-indigo-300/35 flex items-center justify-center text-indigo-300 shadow-[0_8px_28px_rgba(129,140,248,0.28)]">
-            <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <rect x="3.5" y="5.5" width="21" height="17" rx="3.5" stroke="currentColor" stroke-width="1.8" />
-              <path d="M8.5 5.5V22.5M19.5 5.5V22.5M3.5 10.5H8.5M3.5 17.5H8.5M19.5 10.5H24.5M19.5 17.5H24.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
-              <path d="M12.3 11.2L17.2 14L12.3 16.8V11.2Z" fill="currentColor" />
-            </svg>
-          </div>
-          <div class="flex items-center gap-2">
-            <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/[0.12] text-[10px] font-semibold tracking-wider uppercase text-slate-300">
-              V1
-            </span>
-            <span
-              title="Press key 1 to launch"
-              class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-white/[0.08] border border-white/[0.14] text-xs font-semibold text-slate-200 group-hover:border-indigo-300/55 group-hover:text-indigo-200 transition-colors"
-            >
-              1
-            </span>
-          </div>
-        </div>
-
-        <div class="relative z-10 mt-6">
-          <h2 class="font-display text-xl font-bold text-white tracking-tight group-hover:text-indigo-100 transition-colors">
-            Movies, TV Series and Anime
-          </h2>
-          <p class="mt-2 text-sm text-slate-200/85 leading-relaxed">
-            Original version — guess films, shows &amp; anime from clues, frames &amp; audio
-          </p>
-
-          <div class="mt-5 pt-4 border-t border-white/[0.1] flex items-center justify-between text-xs font-medium text-indigo-300">
-            <span class="tracking-wide uppercase text-[11px] font-semibold">Launch Portal</span>
-            <span class="portal-arrow inline-flex items-center justify-center w-7 h-7 rounded-full bg-indigo-400/20 text-indigo-200 group-hover:bg-indigo-400 group-hover:text-slate-950">
-              <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none">
-                <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </span>
-          </div>
-        </div>
-      </a>
-
-      <!-- Portal 2: Movies, TV Series and Anime v2 (Highlighted) -->
-      <a
-        id="portal-2"
-        href="https://cinemovies-v2.pages.dev/"
-        target="_blank"
-        rel="noopener noreferrer"
-        data-index="2"
-        data-name="Movies, TV Series and Anime v2"
-        data-aura="rgba(168, 85, 247, 0.28)"
-        data-edge="rgba(168, 85, 247, 0.18)"
-        data-note="587.33"
-        class="portal-card portal-featured card-movies-v2 group p-6 w-full md:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] min-h-[244px] sm:min-h-[258px] animate-card-2"
-      >
-        <span class="featured-top-glow" aria-hidden="true"></span>
-        <span class="featured-ambient-fill" aria-hidden="true"></span>
-        <span class="card-glint" aria-hidden="true"></span>
-        <div class="relative z-10 flex items-start justify-between gap-4">
-          <div class="portal-icon-wrap w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-purple-400/20 border border-purple-300/50 flex items-center justify-center text-purple-200 shadow-[0_8px_28px_rgba(168,85,247,0.36)]">
-            <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <rect x="3.5" y="6.5" width="19.5" height="16" rx="3.5" stroke="currentColor" stroke-width="1.8" />
-              <path d="M8 6.5V22.5M18.5 6.5V22.5M3.5 11.5H8M3.5 17.5H8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-              <path d="M11.6 11.8L16.2 14.5L11.6 17.2V11.8Z" fill="currentColor" />
-              <path d="M22.5 3.2L23.3 5.2L25.3 6L23.3 6.8L22.5 8.8L21.7 6.8L19.7 6L21.7 5.2L22.5 3.2Z" fill="#FDE68A" />
-            </svg>
-          </div>
-          <div class="flex items-center gap-2">
-            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-purple-400/20 border border-purple-300/45 text-[10px] font-bold tracking-wider uppercase text-purple-100 shadow-[0_0_14px_rgba(168,85,247,0.35)]">
-              <span class="w-1.5 h-1.5 rounded-full bg-purple-300"></span>
-              V2 · New
-            </span>
-            <span
-              title="Press key 2 to launch"
-              class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-purple-400/15 border border-purple-300/35 text-xs font-semibold text-purple-100 group-hover:border-purple-300/70 group-hover:text-white transition-colors"
-            >
-              2
-            </span>
-          </div>
-        </div>
-
-        <div class="relative z-10 mt-6">
-          <h2 class="font-display text-xl font-bold text-white tracking-tight group-hover:text-purple-100 transition-colors">
-            Movies, TV Series and Anime v2
-          </h2>
-          <p class="mt-2 text-sm text-purple-100/85 leading-relaxed">
-            Upgraded version 2 — refined movie, series &amp; anime guessing experience
-          </p>
-
-          <div class="mt-5 pt-4 border-t border-purple-200/15 flex items-center justify-between text-xs font-medium text-purple-200">
-            <span class="tracking-wide uppercase text-[11px] font-semibold">Launch Version 2</span>
-            <span class="portal-arrow inline-flex items-center justify-center w-7 h-7 rounded-full bg-purple-400/25 text-purple-100 group-hover:bg-purple-400 group-hover:text-slate-950">
-              <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none">
-                <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </span>
-          </div>
-        </div>
-      </a>
-
-      <!-- Portal 3: Pokemon -->
-      <a
-        id="portal-3"
-        href="https://pokemon-1au.pages.dev/"
-        target="_blank"
-        rel="noopener noreferrer"
-        data-index="3"
-        data-name="Pokemon"
-        data-aura="rgba(56, 189, 248, 0.26)"
-        data-edge="rgba(56, 189, 248, 0.16)"
-        data-note="659.25"
-        class="portal-card card-pokemon group p-6 w-full md:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] min-h-[244px] sm:min-h-[258px] animate-card-3"
-      >
-        <span class="card-glint" aria-hidden="true"></span>
-        <div class="relative z-10 flex items-start justify-between gap-4">
-          <div class="portal-icon-wrap w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-sky-400/15 border border-sky-300/35 flex items-center justify-center text-sky-300 shadow-[0_8px_28px_rgba(56,189,248,0.28)]">
-            <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="14" cy="14" r="10" stroke="currentColor" stroke-width="1.8" />
-              <path d="M4.2 14H10.5M17.5 14H23.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-              <circle cx="14" cy="14" r="3.4" stroke="currentColor" stroke-width="1.8" />
-              <circle cx="14" cy="14" r="1.3" fill="currentColor" />
-            </svg>
-          </div>
-          <span
-            title="Press key 3 to launch"
-            class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-white/[0.08] border border-white/[0.14] text-xs font-semibold text-slate-200 group-hover:border-sky-300/55 group-hover:text-sky-200 transition-colors"
-          >
-            3
-          </span>
-        </div>
-
-        <div class="relative z-10 mt-6">
-          <h2 class="font-display text-xl font-bold text-white tracking-tight group-hover:text-sky-100 transition-colors">
-            Pokemon
-          </h2>
-          <p class="mt-2 text-sm text-slate-200/85 leading-relaxed">
-            Deduce Pokémon by stats, types, region &amp; silhouette clues
-          </p>
-
-          <div class="mt-5 pt-4 border-t border-white/[0.1] flex items-center justify-between text-xs font-medium text-sky-300">
-            <span class="tracking-wide uppercase text-[11px] font-semibold">Launch Portal</span>
-            <span class="portal-arrow inline-flex items-center justify-center w-7 h-7 rounded-full bg-sky-400/20 text-sky-200 group-hover:bg-sky-400 group-hover:text-slate-950">
-              <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none">
-                <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </span>
-          </div>
-        </div>
-      </a>
-
-      <!-- Portal 4: Would Watch That (v1) -->
-      <a
-        id="portal-4"
-        href="https://watchthat-d7i.pages.dev/"
-        target="_blank"
-        rel="noopener noreferrer"
-        data-index="4"
-        data-name="Would Watch That"
-        data-aura="rgba(251, 191, 36, 0.28)"
-        data-edge="rgba(251, 191, 36, 0.16)"
-        data-note="783.99"
-        class="portal-card card-watchthat group p-6 w-full md:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] min-h-[244px] sm:min-h-[258px] animate-card-4"
-      >
-        <span class="card-glint" aria-hidden="true"></span>
-        <div class="relative z-10 flex items-start justify-between gap-4">
-          <div class="portal-icon-wrap w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-amber-400/15 border border-amber-300/35 flex items-center justify-center text-amber-300 shadow-[0_8px_28px_rgba(251,191,36,0.28)]">
-            <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path
-                d="M6.5 5.5H21.5C22.6 5.5 23.5 6.4 23.5 7.5V23.2L14 18.4L4.5 23.2V7.5C4.5 6.4 5.4 5.5 6.5 5.5Z"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linejoin="round"
-              />
-              <path
-                d="M14 9.2L15.1 11.4L17.5 11.8L15.75 13.5L16.15 15.9L14 14.75L11.85 15.9L12.25 13.5L10.5 11.8L12.9 11.4L14 9.2Z"
-                fill="currentColor"
-              />
-            </svg>
-          </div>
-          <div class="flex items-center gap-2">
-            <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/[0.12] text-[10px] font-semibold tracking-wider uppercase text-slate-300">
-              V1
-            </span>
-            <span
-              title="Press key 4 to launch"
-              class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-white/[0.08] border border-white/[0.14] text-xs font-semibold text-slate-200 group-hover:border-amber-300/55 group-hover:text-amber-200 transition-colors"
-            >
-              4
-            </span>
-          </div>
-        </div>
-
-        <div class="relative z-10 mt-6">
-          <h2 class="font-display text-xl font-bold text-white tracking-tight group-hover:text-amber-100 transition-colors">
-            Would Watch That
-          </h2>
-          <p class="mt-2 text-sm text-slate-200/85 leading-relaxed">
-            Original version — discover movies &amp; TV shows and build your watchlist
-          </p>
-
-          <div class="mt-5 pt-4 border-t border-white/[0.1] flex items-center justify-between text-xs font-medium text-amber-300">
-            <span class="tracking-wide uppercase text-[11px] font-semibold">Launch Portal</span>
-            <span class="portal-arrow inline-flex items-center justify-center w-7 h-7 rounded-full bg-amber-400/20 text-amber-200 group-hover:bg-amber-400 group-hover:text-slate-950">
-              <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none">
-                <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </span>
-          </div>
-        </div>
-      </a>
-
-      <!-- Portal 5: Would Watch That Too (Highlighted v2) -->
-      <a
-        id="portal-5"
-        href="https://wouldwatchthattoo.pages.dev/"
-        target="_blank"
-        rel="noopener noreferrer"
-        data-index="5"
-        data-name="Would Watch That Too"
-        data-aura="rgba(232, 121, 249, 0.28)"
-        data-edge="rgba(232, 121, 249, 0.18)"
-        data-note="880.00"
-        class="portal-card portal-featured card-watchthattoo group p-6 w-full md:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] min-h-[244px] sm:min-h-[258px] animate-card-5"
-      >
-        <span class="featured-top-glow" aria-hidden="true"></span>
-        <span class="featured-ambient-fill" aria-hidden="true"></span>
-        <span class="card-glint" aria-hidden="true"></span>
-        <div class="relative z-10 flex items-start justify-between gap-4">
-          <div class="portal-icon-wrap w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-fuchsia-400/20 border border-fuchsia-300/50 flex items-center justify-center text-fuchsia-200 shadow-[0_8px_28px_rgba(232,121,249,0.36)]">
-            <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path
-                d="M5 7.5C5 6.4 5.9 5.5 7 5.5H17.5C18.6 5.5 19.5 6.4 19.5 7.5V22.5L12.25 18.2L5 22.5V7.5Z"
-                stroke="currentColor"
-                stroke-width="1.75"
-                stroke-linejoin="round"
-              />
-              <path
-                d="M19.5 8.5H21C22.1 8.5 23 9.4 23 10.5V22.5L19.5 20.4"
-                stroke="currentColor"
-                stroke-width="1.65"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-              <path
-                d="M12.25 9.6V14.4M9.85 12H14.65"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-              />
-            </svg>
-          </div>
-          <div class="flex items-center gap-2">
-            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-fuchsia-400/20 border border-fuchsia-300/45 text-[10px] font-bold tracking-wider uppercase text-fuchsia-100 shadow-[0_0_14px_rgba(232,121,249,0.35)]">
-              <span class="w-1.5 h-1.5 rounded-full bg-fuchsia-300"></span>
-              V2 · New
-            </span>
-            <span
-              title="Press key 5 to launch"
-              class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-fuchsia-400/15 border border-fuchsia-300/35 text-xs font-semibold text-fuchsia-100 group-hover:border-fuchsia-300/70 group-hover:text-white transition-colors"
-            >
-              5
-            </span>
-          </div>
-        </div>
-
-        <div class="relative z-10 mt-6">
-          <h2 class="font-display text-xl font-bold text-white tracking-tight group-hover:text-fuchsia-100 transition-colors">
-            Would Watch That Too
-          </h2>
-          <p class="mt-2 text-sm text-fuchsia-100/85 leading-relaxed">
-            Upgraded version 2 — explore curated picks, hidden gems &amp; fresh watchlist favorites
-          </p>
-
-          <div class="mt-5 pt-4 border-t border-fuchsia-200/15 flex items-center justify-between text-xs font-medium text-fuchsia-200">
-            <span class="tracking-wide uppercase text-[11px] font-semibold">Launch Version 2</span>
-            <span class="portal-arrow inline-flex items-center justify-center w-7 h-7 rounded-full bg-fuchsia-400/25 text-fuchsia-100 group-hover:bg-fuchsia-400 group-hover:text-slate-950">
-              <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none">
-                <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </span>
-          </div>
-        </div>
-      </a>
-
-      <!-- Portal 6: Would Play That -->
-      <a
-        id="portal-6"
-        href="https://wouldplaythat.pages.dev/"
-        target="_blank"
-        rel="noopener noreferrer"
-        data-index="6"
-        data-name="Would Play That"
-        data-aura="rgba(96, 165, 250, 0.28)"
-        data-edge="rgba(96, 165, 250, 0.18)"
-        data-note="587.33"
-        class="portal-card card-wouldplaythat group p-6 w-full md:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] min-h-[244px] sm:min-h-[258px] animate-card-6"
-      >
-        <span class="card-glint" aria-hidden="true"></span>
-        <div class="relative z-10 flex items-start justify-between gap-4">
-          <div class="portal-icon-wrap w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-blue-400/15 border border-blue-300/40 flex items-center justify-center text-blue-300 shadow-[0_8px_28px_rgba(96,165,250,0.3)]">
-            <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path
-                d="M7.8 9H20.2C22.2 9 23.8 10.6 23.6 12.6L23 18.2C22.8 20.1 21.2 21.5 19.3 21.5C18.1 21.5 17 20.9 16.3 19.9L15.4 18.5H12.6L11.7 19.9C11 20.9 9.9 21.5 8.7 21.5C6.8 21.5 5.2 20.1 5 18.2L4.4 12.6C4.2 10.6 5.8 9 7.8 9Z"
-                stroke="currentColor"
-                stroke-width="1.75"
-                stroke-linejoin="round"
-              />
-              <path d="M9.6 12.3V15.9M7.8 14.1H11.4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
-              <circle cx="17.6" cy="12.9" r="1.15" fill="currentColor" />
-              <circle cx="19.9" cy="15.1" r="1.15" fill="currentColor" />
-            </svg>
-          </div>
-          <div class="flex items-center gap-2">
-            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-blue-400/20 border border-blue-300/45 text-[10px] font-bold tracking-wider uppercase text-blue-100 shadow-[0_0_14px_rgba(96,165,250,0.32)]">
-              <span class="w-1.5 h-1.5 rounded-full bg-blue-300"></span>
-              New
-            </span>
-            <span
-              title="Press key 6 to launch"
-              class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-white/[0.08] border border-white/[0.14] text-xs font-semibold text-slate-200 group-hover:border-blue-300/55 group-hover:text-blue-200 transition-colors"
-            >
-              6
-            </span>
-          </div>
-        </div>
-
-        <div class="relative z-10 mt-6">
-          <h2 class="font-display text-xl font-bold text-white tracking-tight group-hover:text-blue-100 transition-colors">
-            Would Play That
-          </h2>
-          <p class="mt-2 text-sm text-slate-200/85 leading-relaxed">
-            Discover curated video games, filter by vibe, difficulty &amp; live deals, and build your backlog
-          </p>
-
-          <div class="mt-5 pt-4 border-t border-white/[0.1] flex items-center justify-between text-xs font-medium text-blue-300">
-            <span class="tracking-wide uppercase text-[11px] font-semibold">Launch Portal</span>
-            <span class="portal-arrow inline-flex items-center justify-center w-7 h-7 rounded-full bg-blue-400/20 text-blue-200 group-hover:bg-blue-400 group-hover:text-slate-950">
-              <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none">
-                <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </span>
-          </div>
-        </div>
-      </a>
-
-      <!-- Portal 7: Would Read That -->
-      <a
-        id="portal-7"
-        href="https://wouldreadthat.pages.dev/"
-        target="_blank"
-        rel="noopener noreferrer"
-        data-index="7"
-        data-name="Would Read That"
-        data-aura="rgba(250, 204, 21, 0.28)"
-        data-edge="rgba(250, 204, 21, 0.18)"
-        data-note="659.25"
-        class="portal-card card-wouldreadthat group p-6 w-full md:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] min-h-[244px] sm:min-h-[258px] animate-card-7"
-      >
-        <span class="card-glint" aria-hidden="true"></span>
-        <div class="relative z-10 flex items-start justify-between gap-4">
-          <div class="portal-icon-wrap w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-yellow-400/15 border border-yellow-300/40 flex items-center justify-center text-yellow-300 shadow-[0_8px_28px_rgba(250,204,21,0.3)]">
-            <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path
-                d="M14 8.2C12.2 6.6 9.6 5.8 6.5 5.8C5.4 5.8 4.5 6.7 4.5 7.8V19.6C4.5 20.5 5.2 21.2 6.1 21.2C9.2 21.2 11.9 21.9 14 23.4C16.1 21.9 18.8 21.2 21.9 21.2C22.8 21.2 23.5 20.5 23.5 19.6V7.8C23.5 6.7 22.6 5.8 21.5 5.8C18.4 5.8 15.8 6.6 14 8.2Z"
-                stroke="currentColor"
-                stroke-width="1.75"
-                stroke-linejoin="round"
-              />
-              <path d="M14 8.2V23.2" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" />
-              <path d="M17.5 10.6H20.4M17.5 13.8H20.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-            </svg>
-          </div>
-          <div class="flex items-center gap-2">
-            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-yellow-400/20 border border-yellow-300/45 text-[10px] font-bold tracking-wider uppercase text-yellow-100 shadow-[0_0_14px_rgba(250,204,21,0.32)]">
-              <span class="w-1.5 h-1.5 rounded-full bg-yellow-300"></span>
-              New
-            </span>
-            <span
-              title="Press key 7 to launch"
-              class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-white/[0.08] border border-white/[0.14] text-xs font-semibold text-slate-200 group-hover:border-yellow-300/55 group-hover:text-yellow-200 transition-colors"
-            >
-              7
-            </span>
-          </div>
-        </div>
-
-        <div class="relative z-10 mt-6">
-          <h2 class="font-display text-xl font-bold text-white tracking-tight group-hover:text-yellow-100 transition-colors">
-            Would Read That
-          </h2>
-          <p class="mt-2 text-sm text-slate-200/85 leading-relaxed">
-            Discover curated books, literary prizes &amp; timeless reads, and build your reading list
-          </p>
-
-          <div class="mt-5 pt-4 border-t border-white/[0.1] flex items-center justify-between text-xs font-medium text-yellow-300">
-            <span class="tracking-wide uppercase text-[11px] font-semibold">Launch Portal</span>
-            <span class="portal-arrow inline-flex items-center justify-center w-7 h-7 rounded-full bg-yellow-400/20 text-yellow-200 group-hover:bg-yellow-400 group-hover:text-slate-950">
-              <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none">
-                <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </span>
-          </div>
-        </div>
-      </a>
-
-      <!-- Portal 8: CinePalette -->
-      <a
-        id="portal-8"
-        href="https://cinepalette.pages.dev/"
-        target="_blank"
-        rel="noopener noreferrer"
-        data-index="8"
-        data-name="CinePalette"
-        data-aura="rgba(52, 211, 153, 0.26)"
-        data-edge="rgba(52, 211, 153, 0.16)"
-        data-note="523.25"
-        class="portal-card card-cinepalette group p-6 w-full md:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] min-h-[244px] sm:min-h-[258px] animate-card-8"
-      >
-        <span class="card-glint" aria-hidden="true"></span>
-        <div class="relative z-10 flex items-start justify-between gap-4">
-          <div class="portal-icon-wrap w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-emerald-400/15 border border-emerald-300/35 flex items-center justify-center text-emerald-300 shadow-[0_8px_28px_rgba(52,211,153,0.28)]">
-            <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path
-                d="M14 4C8.48 4 4 8.28 4 13.56C4 18.84 8.48 23.12 14 23.12C15.1 23.12 16 22.22 16 21.12C16 20.61 15.8 20.14 15.48 19.79C15.17 19.44 14.98 18.98 14.98 18.48C14.98 17.38 15.88 16.48 16.98 16.48H19.2C21.85 16.48 24 14.33 24 11.68C24 7.44 19.52 4 14 4Z"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linejoin="round"
-              />
-              <circle cx="9.2" cy="12.2" r="1.4" fill="currentColor" />
-              <circle cx="12.4" cy="8.8" r="1.4" fill="currentColor" />
-              <circle cx="16.8" cy="8.8" r="1.4" fill="currentColor" />
-              <circle cx="19.6" cy="12" r="1.4" fill="currentColor" />
-            </svg>
-          </div>
-          <span
-            title="Press key 8 to launch"
-            class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-white/[0.08] border border-white/[0.14] text-xs font-semibold text-slate-200 group-hover:border-emerald-300/55 group-hover:text-emerald-200 transition-colors"
-          >
-            8
-          </span>
-        </div>
-
-        <div class="relative z-10 mt-6">
-          <h2 class="font-display text-xl font-bold text-white tracking-tight group-hover:text-emerald-100 transition-colors">
-            CinePalette
-          </h2>
-          <p class="mt-2 text-sm text-slate-200/85 leading-relaxed">
-            Identify movies &amp; explore cinema through iconic color palettes
-          </p>
-
-          <div class="mt-5 pt-4 border-t border-white/[0.1] flex items-center justify-between text-xs font-medium text-emerald-300">
-            <span class="tracking-wide uppercase text-[11px] font-semibold">Launch Portal</span>
-            <span class="portal-arrow inline-flex items-center justify-center w-7 h-7 rounded-full bg-emerald-400/20 text-emerald-200 group-hover:bg-emerald-400 group-hover:text-slate-950">
-              <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none">
-                <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </span>
-          </div>
-        </div>
-      </a>
-
-      <!-- Portal 9: Choice Game -->
-      <a
-        id="portal-9"
-        href="https://choice-game-d0v.pages.dev/"
-        target="_blank"
-        rel="noopener noreferrer"
-        data-index="9"
-        data-name="Choice Game"
-        data-aura="rgba(251, 113, 133, 0.26)"
-        data-edge="rgba(251, 113, 133, 0.16)"
-        data-note="587.33"
-        class="portal-card card-choicegame group p-6 w-full md:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] min-h-[244px] sm:min-h-[258px] animate-card-9"
-      >
-        <span class="card-glint" aria-hidden="true"></span>
-        <div class="relative z-10 flex items-start justify-between gap-4">
-          <div class="portal-icon-wrap w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-rose-400/15 border border-rose-300/35 flex items-center justify-center text-rose-300 shadow-[0_8px_28px_rgba(251,113,133,0.28)]">
-            <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M14 23V14.5M14 14.5L6.5 7M14 14.5L21.5 7" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" />
-              <path d="M6.5 11.5V7H11" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" />
-              <path d="M21.5 11.5V7H17" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-          </div>
-          <span
-            title="Press key 9 to launch"
-            class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-white/[0.08] border border-white/[0.14] text-xs font-semibold text-slate-200 group-hover:border-rose-300/55 group-hover:text-rose-200 transition-colors"
-          >
-            9
-          </span>
-        </div>
-
-        <div class="relative z-10 mt-6">
-          <h2 class="font-display text-xl font-bold text-white tracking-tight group-hover:text-rose-100 transition-colors">
-            Choice Game
-          </h2>
-          <p class="mt-2 text-sm text-slate-200/85 leading-relaxed">
-            Pick between tough matchups, weigh dilemmas &amp; trust your instincts
-          </p>
-
-          <div class="mt-5 pt-4 border-t border-white/[0.1] flex items-center justify-between text-xs font-medium text-rose-300">
-            <span class="tracking-wide uppercase text-[11px] font-semibold">Launch Portal</span>
-            <span class="portal-arrow inline-flex items-center justify-center w-7 h-7 rounded-full bg-rose-400/20 text-rose-200 group-hover:bg-rose-400 group-hover:text-slate-950">
-              <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none">
-                <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </span>
-          </div>
-        </div>
-      </a>
-
-      <!-- Portal 10: Cricket Game -->
-      <a
-        id="portal-10"
-        href="https://cricket-game-3kh.pages.dev/"
-        target="_blank"
-        rel="noopener noreferrer"
-        data-index="10"
-        data-name="Cricket Game"
-        data-aura="rgba(251, 146, 60, 0.26)"
-        data-edge="rgba(251, 146, 60, 0.16)"
-        data-note="659.25"
-        class="portal-card card-cricketgame group p-6 w-full md:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] min-h-[244px] sm:min-h-[258px] animate-card-10"
-      >
-        <span class="card-glint" aria-hidden="true"></span>
-        <div class="relative z-10 flex items-start justify-between gap-4">
-          <div class="portal-icon-wrap w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-orange-400/15 border border-orange-300/35 flex items-center justify-center text-orange-300 shadow-[0_8px_28px_rgba(251,146,60,0.28)]">
-            <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path
-                d="M17.8 4.8L23.2 10.2L12.6 20.8C11.9 21.5 10.8 21.5 10.1 20.8L7.2 17.9C6.5 17.2 6.5 16.1 7.2 15.4L17.8 4.8Z"
-                stroke="currentColor"
-                stroke-width="1.75"
-                stroke-linejoin="round"
-              />
-              <path d="M8.6 19.4L4.8 23.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-              <circle cx="20.8" cy="20.5" r="2.7" stroke="currentColor" stroke-width="1.65" />
-            </svg>
-          </div>
-          <span
-            title="Press key 0 to launch"
-            class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-white/[0.08] border border-white/[0.14] text-xs font-semibold text-slate-200 group-hover:border-orange-300/55 group-hover:text-orange-200 transition-colors"
-          >
-            0
-          </span>
-        </div>
-
-        <div class="relative z-10 mt-6">
-          <h2 class="font-display text-xl font-bold text-white tracking-tight group-hover:text-orange-100 transition-colors">
-            Cricket Game
-          </h2>
-          <p class="mt-2 text-sm text-slate-200/85 leading-relaxed">
-            Test your cricket knowledge, guess iconic players &amp; chase match stats
-          </p>
-
-          <div class="mt-5 pt-4 border-t border-white/[0.1] flex items-center justify-between text-xs font-medium text-orange-300">
-            <span class="tracking-wide uppercase text-[11px] font-semibold">Launch Portal</span>
-            <span class="portal-arrow inline-flex items-center justify-center w-7 h-7 rounded-full bg-orange-400/20 text-orange-200 group-hover:bg-orange-400 group-hover:text-slate-950">
-              <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none">
-                <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </span>
-          </div>
-        </div>
-      </a>
-
-      <!-- Portal 11: Football Card -->
-      <a
-        id="portal-11"
-        href="https://football-card.pages.dev/"
-        target="_blank"
-        rel="noopener noreferrer"
-        data-index="11"
-        data-name="Football Card"
-        data-aura="rgba(34, 211, 238, 0.26)"
-        data-edge="rgba(34, 211, 238, 0.16)"
-        data-note="783.99"
-        class="portal-card card-footballcard group p-6 w-full md:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] min-h-[244px] sm:min-h-[258px] animate-card-11"
-      >
-        <span class="card-glint" aria-hidden="true"></span>
-        <div class="relative z-10 flex items-start justify-between gap-4">
-          <div class="portal-icon-wrap w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-cyan-400/15 border border-cyan-300/35 flex items-center justify-center text-cyan-300 shadow-[0_8px_28px_rgba(34,211,238,0.28)]">
-            <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path
-                d="M14 4L22 6.8V14.2C22 19.1 18.6 22.5 14 24.2C9.4 22.5 6 19.1 6 14.2V6.8L14 4Z"
-                stroke="currentColor"
-                stroke-width="1.75"
-                stroke-linejoin="round"
-              />
-              <circle cx="14" cy="13.5" r="3.8" stroke="currentColor" stroke-width="1.5" />
-              <path d="M14 9.7V11.6M17.6 12.4L15.9 13M16.2 16.5L15.1 15M11.8 16.5L12.9 15M10.4 12.4L12.1 13" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
-            </svg>
-          </div>
-          <span
-            title="Press key - to launch"
-            class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-white/[0.08] border border-white/[0.14] text-xs font-semibold text-slate-200 group-hover:border-cyan-300/55 group-hover:text-cyan-200 transition-colors"
-          >
-            -
-          </span>
-        </div>
-
-        <div class="relative z-10 mt-6">
-          <h2 class="font-display text-xl font-bold text-white tracking-tight group-hover:text-cyan-100 transition-colors">
-            Football Card
-          </h2>
-          <p class="mt-2 text-sm text-slate-200/85 leading-relaxed">
-            Spot football stars from player cards, ratings, clubs &amp; career stats
-          </p>
-
-          <div class="mt-5 pt-4 border-t border-white/[0.1] flex items-center justify-between text-xs font-medium text-cyan-300">
-            <span class="tracking-wide uppercase text-[11px] font-semibold">Launch Portal</span>
-            <span class="portal-arrow inline-flex items-center justify-center w-7 h-7 rounded-full bg-cyan-400/20 text-cyan-200 group-hover:bg-cyan-400 group-hover:text-slate-950">
-              <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none">
-                <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </span>
-          </div>
-        </div>
-      </a>
-
-      <!-- Portal 12: Among Us -->
-      <a
-        id="portal-12"
-        href="https://amongus-3kp.pages.dev/"
-        target="_blank"
-        rel="noopener noreferrer"
-        data-index="12"
-        data-name="Among Us"
-        data-aura="rgba(248, 113, 113, 0.26)"
-        data-edge="rgba(248, 113, 113, 0.16)"
-        data-note="880.00"
-        class="portal-card card-amongus group p-6 w-full md:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] min-h-[244px] sm:min-h-[258px] animate-card-12"
-      >
-        <span class="card-glint" aria-hidden="true"></span>
-        <div class="relative z-10 flex items-start justify-between gap-4">
-          <div class="portal-icon-wrap w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-red-400/15 border border-red-300/35 flex items-center justify-center text-red-300 shadow-[0_8px_28px_rgba(248,113,113,0.28)]">
-            <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path
-                d="M9.5 10.5C9.5 6.9 12.1 4.5 15.3 4.5C18.5 4.5 21 6.9 21 10.5V21.5C21 22.6 20.1 23.5 19 23.5H17.6C16.7 23.5 16 22.8 16 21.9V19.8H14V21.9C14 22.8 13.3 23.5 12.4 23.5H11.2C10.2 23.5 9.5 22.7 9.5 21.8V10.5Z"
-                stroke="currentColor"
-                stroke-width="1.75"
-                stroke-linejoin="round"
-              />
-              <path
-                d="M9.5 11.2H7.6C6.4 11.2 5.5 12.1 5.5 13.3V17.4C5.5 18.6 6.4 19.5 7.6 19.5H9.5"
-                stroke="currentColor"
-                stroke-width="1.7"
-                stroke-linejoin="round"
-              />
-              <rect
-                x="13.2"
-                y="8.4"
-                width="8.5"
-                height="5"
-                rx="2.5"
-                stroke="currentColor"
-                stroke-width="1.7"
-                fill="currentColor"
-                fill-opacity="0.18"
-              />
-            </svg>
-          </div>
-          <span
-            title="Press key = to launch"
-            class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-white/[0.08] border border-white/[0.14] text-xs font-semibold text-slate-200 group-hover:border-red-300/55 group-hover:text-red-200 transition-colors"
-          >
-            =
-          </span>
-        </div>
-
-        <div class="relative z-10 mt-6">
-          <h2 class="font-display text-xl font-bold text-white tracking-tight group-hover:text-red-100 transition-colors">
-            Among Us
-          </h2>
-          <p class="mt-2 text-sm text-slate-200/85 leading-relaxed">
-            Spot the impostor, complete tasks &amp; test your social deduction skills
-          </p>
-
-          <div class="mt-5 pt-4 border-t border-white/[0.1] flex items-center justify-between text-xs font-medium text-red-300">
-            <span class="tracking-wide uppercase text-[11px] font-semibold">Launch Portal</span>
-            <span class="portal-arrow inline-flex items-center justify-center w-7 h-7 rounded-full bg-red-400/20 text-red-200 group-hover:bg-red-400 group-hover:text-slate-950">
-              <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none">
-                <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </span>
-          </div>
-        </div>
-      </a>
-
-      <!-- Portal 13: Mini Games -->
-      <a
-        id="portal-13"
-        href="https://minigames-ik3.pages.dev/"
-        target="_blank"
-        rel="noopener noreferrer"
-        data-index="13"
-        data-name="Mini Games"
-        data-aura="rgba(163, 230, 53, 0.26)"
-        data-edge="rgba(163, 230, 53, 0.16)"
-        data-note="932.33"
-        class="portal-card card-minigames group p-6 w-full md:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] min-h-[244px] sm:min-h-[258px] animate-card-13"
-      >
-        <span class="card-glint" aria-hidden="true"></span>
-        <div class="relative z-10 flex items-start justify-between gap-4">
-          <div class="portal-icon-wrap w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-lime-400/15 border border-lime-300/35 flex items-center justify-center text-lime-300 shadow-[0_8px_28px_rgba(163,230,53,0.28)]">
-            <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path
-                d="M7.5 9.5H20.5C22.4 9.5 23.9 11.1 23.8 13L23.3 18.2C23.1 20.1 21.6 21.5 19.7 21.5C18.5 21.5 17.4 20.9 16.8 19.9L16 18.5H12L11.2 19.9C10.6 20.9 9.5 21.5 8.3 21.5C6.4 21.5 4.9 20.1 4.7 18.2L4.2 13C4.1 11.1 5.6 9.5 7.5 9.5Z"
-                stroke="currentColor"
-                stroke-width="1.75"
-                stroke-linejoin="round"
-              />
-              <path d="M9.5 12.6V16.2M7.7 14.4H11.3" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
-              <circle cx="17.8" cy="13.2" r="1.15" fill="currentColor" />
-              <circle cx="20.1" cy="15.4" r="1.15" fill="currentColor" />
-            </svg>
-          </div>
-          <span
-            title="Press key G to launch"
-            class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-white/[0.08] border border-white/[0.14] text-xs font-semibold text-slate-200 group-hover:border-lime-300/55 group-hover:text-lime-200 transition-colors"
-          >
-            G
-          </span>
-        </div>
-
-        <div class="relative z-10 mt-6">
-          <h2 class="font-display text-xl font-bold text-white tracking-tight group-hover:text-lime-100 transition-colors">
-            Mini Games
-          </h2>
-          <p class="mt-2 text-sm text-slate-200/85 leading-relaxed">
-            Jump into quick arcade challenges across movies, anime, Pok&eacute;mon &amp; trivia
-          </p>
-
-          <div class="mt-5 pt-4 border-t border-white/[0.1] flex items-center justify-between text-xs font-medium text-lime-300">
-            <span class="tracking-wide uppercase text-[11px] font-semibold">Launch Portal</span>
-            <span class="portal-arrow inline-flex items-center justify-center w-7 h-7 rounded-full bg-lime-400/20 text-lime-200 group-hover:bg-lime-400 group-hover:text-slate-950">
-              <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none">
-                <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </span>
-          </div>
-        </div>
-      </a>
-
-      <!-- Portal 14: Maps Game -->
-      <a
-        id="portal-14"
-        href="https://mapsgame.pages.dev/"
-        target="_blank"
-        rel="noopener noreferrer"
-        data-index="14"
-        data-name="Maps Game"
-        data-aura="rgba(45, 212, 191, 0.26)"
-        data-edge="rgba(45, 212, 191, 0.16)"
-        data-note="987.77"
-        class="portal-card card-mapsgame group p-6 w-full md:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] min-h-[244px] sm:min-h-[258px] animate-card-14"
-      >
-        <span class="card-glint" aria-hidden="true"></span>
-        <div class="relative z-10 flex items-start justify-between gap-4">
-          <div class="portal-icon-wrap w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-teal-400/15 border border-teal-300/35 flex items-center justify-center text-teal-300 shadow-[0_8px_28px_rgba(45,212,191,0.28)]">
-            <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path
-                d="M14 23.5C14 23.5 21 17.4 21 11.5C21 7.63 17.87 4.5 14 4.5C10.13 4.5 7 7.63 7 11.5C7 17.4 14 23.5 14 23.5Z"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linejoin="round"
-              />
-              <circle cx="14" cy="11.5" r="2.7" stroke="currentColor" stroke-width="1.7" />
-              <path
-                d="M4.5 22.8L9.2 21L14 23.5L18.8 21L23.5 22.8"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-opacity="0.7"
-              />
-            </svg>
-          </div>
-          <span
-            title="Press key M to launch"
-            class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-white/[0.08] border border-white/[0.14] text-xs font-semibold text-slate-200 group-hover:border-teal-300/55 group-hover:text-teal-200 transition-colors"
-          >
-            M
-          </span>
-        </div>
-
-        <div class="relative z-10 mt-6">
-          <h2 class="font-display text-xl font-bold text-white tracking-tight group-hover:text-teal-100 transition-colors">
-            Maps Game
-          </h2>
-          <p class="mt-2 text-sm text-slate-200/85 leading-relaxed">
-            Explore the globe, pinpoint iconic locations &amp; test your geography skills
-          </p>
-
-          <div class="mt-5 pt-4 border-t border-white/[0.1] flex items-center justify-between text-xs font-medium text-teal-300">
-            <span class="tracking-wide uppercase text-[11px] font-semibold">Launch Portal</span>
-            <span class="portal-arrow inline-flex items-center justify-center w-7 h-7 rounded-full bg-teal-400/20 text-teal-200 group-hover:bg-teal-400 group-hover:text-slate-950">
-              <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none">
-                <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </span>
-          </div>
-        </div>
-      </a>
-
-      <!-- Portal 15: GuessASAP -->
-      <a
-        id="portal-15"
-        href="https://guessasap.pages.dev/"
-        target="_blank"
-        rel="noopener noreferrer"
-        data-index="15"
-        data-name="GuessASAP"
-        data-aura="rgba(245, 158, 11, 0.28)"
-        data-edge="rgba(245, 158, 11, 0.16)"
-        data-note="1046.50"
-        class="portal-card card-guessasap group p-6 w-full md:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] min-h-[244px] sm:min-h-[258px] animate-card-15"
-      >
-        <span class="card-glint" aria-hidden="true"></span>
-        <div class="relative z-10 flex items-start justify-between gap-4">
-          <div class="portal-icon-wrap w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-amber-400/15 border border-amber-300/35 flex items-center justify-center text-amber-300 shadow-[0_8px_28px_rgba(245,158,11,0.3)]">
-            <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="14" cy="15.5" r="8.2" stroke="currentColor" stroke-width="1.8" />
-              <path d="M11 4.2H17M14 4.2V7.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-              <path d="M14 11.4V15.5L16.9 17.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-              <path d="M20.2 8.2L22 6.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-            </svg>
-          </div>
-          <span
-            title="Press key A to launch"
-            class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-white/[0.08] border border-white/[0.14] text-xs font-semibold text-slate-200 group-hover:border-amber-300/55 group-hover:text-amber-200 transition-colors"
-          >
-            A
-          </span>
-        </div>
-
-        <div class="relative z-10 mt-6">
-          <h2 class="font-display text-xl font-bold text-white tracking-tight group-hover:text-amber-100 transition-colors">
-            GuessASAP
-          </h2>
-          <p class="mt-2 text-sm text-slate-200/85 leading-relaxed">
-            50 seconds, 10 progressive clues — guess 300+ global, Indian &amp; historical icons fast
-          </p>
-
-          <div class="mt-5 pt-4 border-t border-white/[0.1] flex items-center justify-between text-xs font-medium text-amber-300">
-            <span class="tracking-wide uppercase text-[11px] font-semibold">Launch Portal</span>
-            <span class="portal-arrow inline-flex items-center justify-center w-7 h-7 rounded-full bg-amber-400/20 text-amber-200 group-hover:bg-amber-400 group-hover:text-slate-950">
-              <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none">
-                <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </span>
-          </div>
-        </div>
-      </a>
-
-      <!-- Portal 16: MechaTech -->
-      <a
-        id="portal-16"
-        href="https://mechatech-5bg.pages.dev/"
-        target="_blank"
-        rel="noopener noreferrer"
-        data-index="16"
-        data-name="MechaTech"
-        data-aura="rgba(34, 197, 94, 0.28)"
-        data-edge="rgba(34, 197, 94, 0.16)"
-        data-note="1108.73"
-        class="portal-card card-mechatech group p-6 w-full md:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] min-h-[244px] sm:min-h-[258px] animate-card-16"
-      >
-        <span class="card-glint" aria-hidden="true"></span>
-        <div class="relative z-10 flex items-start justify-between gap-4">
-          <div class="portal-icon-wrap w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-green-400/15 border border-green-300/35 flex items-center justify-center text-green-300 shadow-[0_8px_28px_rgba(34,197,94,0.3)]">
-            <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <rect x="4" y="4" width="20" height="20" rx="4.5" stroke="currentColor" stroke-width="1.8" />
-              <path d="M9.5 10.5L13 14L9.5 17.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
-              <path d="M15 17.5H19" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
-            </svg>
-          </div>
-          <span
-            title="Press key T to launch"
-            class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-white/[0.08] border border-white/[0.14] text-xs font-semibold text-slate-200 group-hover:border-green-300/55 group-hover:text-green-200 transition-colors"
-          >
-            T
-          </span>
-        </div>
-
-        <div class="relative z-10 mt-6">
-          <h2 class="font-display text-xl font-bold text-white tracking-tight group-hover:text-green-100 transition-colors">
-            MechaTech
-          </h2>
-          <p class="mt-2 text-sm text-slate-200/85 leading-relaxed">
-            13 coding mini-games across 13 languages, hacking, AI/ML &amp; a WPM code typing studio
-          </p>
-
-          <div class="mt-5 pt-4 border-t border-white/[0.1] flex items-center justify-between text-xs font-medium text-green-300">
-            <span class="tracking-wide uppercase text-[11px] font-semibold">Launch Portal</span>
-            <span class="portal-arrow inline-flex items-center justify-center w-7 h-7 rounded-full bg-green-400/20 text-green-200 group-hover:bg-green-400 group-hover:text-slate-950">
-              <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none">
-                <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </span>
-          </div>
-        </div>
-      </a>
-
-      <!-- Portal 17: Word Game (Kept at Bottom) -->
-      <a
-        id="portal-17"
-        href="https://word-game-e9l.pages.dev/"
-        target="_blank"
-        rel="noopener noreferrer"
-        data-index="17"
-        data-name="Word Game"
-        data-aura="rgba(167, 139, 250, 0.26)"
-        data-edge="rgba(167, 139, 250, 0.16)"
-        data-note="1174.66"
-        class="portal-card card-wordgame group p-6 w-full md:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] min-h-[244px] sm:min-h-[258px] animate-card-17"
-      >
-        <span class="card-glint" aria-hidden="true"></span>
-        <div class="relative z-10 flex items-start justify-between gap-4">
-          <div class="portal-icon-wrap w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-violet-400/15 border border-violet-300/35 flex items-center justify-center text-violet-300 shadow-[0_8px_28px_rgba(167,139,250,0.28)]">
-            <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <rect x="4" y="5" width="9.5" height="9.5" rx="2.2" stroke="currentColor" stroke-width="1.75" />
-              <rect x="14.5" y="13.5" width="9.5" height="9.5" rx="2.2" stroke="currentColor" stroke-width="1.75" />
-              <path d="M6.8 12.2L8.75 7.4L10.7 12.2M7.45 10.7H10.05" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-              <path d="M17.6 16.5H20.8L17.6 20.3H20.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-          </div>
-          <span
-            title="Press key W to launch"
-            class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-white/[0.08] border border-white/[0.14] text-xs font-semibold text-slate-200 group-hover:border-violet-300/55 group-hover:text-violet-200 transition-colors"
-          >
-            W
-          </span>
-        </div>
-
-        <div class="relative z-10 mt-6">
-          <h2 class="font-display text-xl font-bold text-white tracking-tight group-hover:text-violet-100 transition-colors">
-            Word Game
-          </h2>
-          <p class="mt-2 text-sm text-slate-200/85 leading-relaxed">
-            Crack clever word puzzles, sharpen your vocabulary &amp; keep your streak alive
-          </p>
-
-          <div class="mt-5 pt-4 border-t border-white/[0.1] flex items-center justify-between text-xs font-medium text-violet-300">
-            <span class="tracking-wide uppercase text-[11px] font-semibold">Launch Portal</span>
-            <span class="portal-arrow inline-flex items-center justify-center w-7 h-7 rounded-full bg-violet-400/20 text-violet-200 group-hover:bg-violet-400 group-hover:text-slate-950">
-              <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none">
-                <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </span>
-          </div>
-        </div>
-      </a>
+    <section class="hero" id="heroSection" aria-label="CineSpotle Hero">
+      <h1>Play, watch, wonder.</h1>
+      <p class="cap">Seventeen worlds of cinema, games &amp; discovery.<br>Wander the night valley, or step inside.</p>
+      <button type="button" class="go" id="go" aria-label="Explore all 17 CineSpotle portals">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
+      </button>
     </section>
 
-    <!-- Subtle Keyboard Shortcut Hint -->
-    <div class="mt-8 sm:mt-10 flex flex-col items-center animate-footer">
-      <p class="hidden sm:block text-xs text-slate-300/80 drop-shadow-[0_1px_6px_rgba(0,0,0,0.7)]">
-        Tip: Press
-        <kbd class="px-1.5 py-0.5 rounded bg-white/[0.09] border border-white/[0.15] text-slate-100 font-sans">1</kbd>–<kbd class="px-1.5 py-0.5 rounded bg-white/[0.09] border border-white/[0.15] text-slate-100 font-sans">9</kbd>,
-        <kbd class="px-1.5 py-0.5 rounded bg-white/[0.09] border border-white/[0.15] text-slate-100 font-sans">0</kbd>,
-        <kbd class="px-1.5 py-0.5 rounded bg-white/[0.09] border border-white/[0.15] text-slate-100 font-sans">-</kbd>,
-        <kbd class="px-1.5 py-0.5 rounded bg-white/[0.09] border border-white/[0.15] text-slate-100 font-sans">=</kbd>,
-        <kbd class="px-1.5 py-0.5 rounded bg-white/[0.09] border border-white/[0.15] text-slate-100 font-sans">G</kbd>,
-        <kbd class="px-1.5 py-0.5 rounded bg-white/[0.09] border border-white/[0.15] text-slate-100 font-sans">M</kbd>,
-        <kbd class="px-1.5 py-0.5 rounded bg-white/[0.09] border border-white/[0.15] text-slate-100 font-sans">A</kbd>,
-        <kbd class="px-1.5 py-0.5 rounded bg-white/[0.09] border border-white/[0.15] text-slate-100 font-sans">T</kbd>, or
-        <kbd class="px-1.5 py-0.5 rounded bg-white/[0.09] border border-white/[0.15] text-slate-100 font-sans">W</kbd>
-        to open any portal.
-      </p>
+    <div class="corner">
+      <span id="wanderLabel">Scroll to wander</span>
+      <i aria-hidden="true"></i>
+      <button type="button" class="sound" id="sound" aria-pressed="false" aria-label="Ambient sound">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 9.5v5h3.5L12 18V6L7.5 9.5Z"/>
+          <path class="w" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>
+          <path class="x" d="m16 10 4 4m0-4-4 4"/>
+        </svg>
+      </button>
     </div>
-  </main>
 
-  <!-- Minimal Status Toast -->
-  <div
-    id="status-toast"
-    role="status"
-    aria-live="polite"
-    class="fixed top-5 left-1/2 -translate-x-1/2 z-30 pointer-events-none opacity-0 -translate-y-3 transition-all duration-300"
-  >
-    <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-slate-950/85 border border-white/15 backdrop-blur-xl text-xs sm:text-sm font-medium text-slate-100 shadow-2xl">
-      <span class="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.9)]"></span>
-      <span id="status-toast-text">Launching portal...</span>
-    </div>
+    <!-- Minimalistic 17-Portal Sanctuary Overlay (sits cleanly beneath header & sound corner) -->
+    <aside class="portals-overlay" id="portalsOverlay" aria-label="CineSpotle Portals Directory" aria-hidden="true">
+      <div class="portals-scroll" id="portalsScroll">
+        <div class="portals-inner">
+          <div class="portals-top">
+            <div>
+              <p class="portals-eyebrow">CineSpotle Directory · 17 Destinations</p>
+              <h2 class="portals-heading">Choose your world.</h2>
+            </div>
+            <div class="portals-controls" role="tablist" aria-label="Filter portals">
+              <button type="button" class="filter-tab active" data-filter="all" role="tab" aria-selected="true">All · 17</button>
+              <button type="button" class="filter-tab" data-filter="cinema" role="tab" aria-selected="false">Cinema &amp; Culture</button>
+              <button type="button" class="filter-tab" data-filter="games" role="tab" aria-selected="false">Games &amp; Trivia</button>
+              <button type="button" class="back-valley-btn" id="backToValleyBtn">
+                <span aria-hidden="true">←</span>
+                <span>Valley</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="portals-grid" id="portalsGrid"></div>
+
+          <p class="portals-shortcut-note">
+            Keys 1–9, 0, -, =, G, M, A, T, W launch any portal · Press Esc to return to the flower valley
+          </p>
+        </div>
+      </div>
+    </aside>
   </div>
 
-  <!-- Sleek Minimal Floating Control Pill (Bottom-Right: Blur + Sound + Video) -->
-  <aside
-    aria-label="Backdrop & Audio Controls"
-    class="fixed bottom-4 right-4 z-20 flex items-center gap-2 sm:gap-2.5 px-3 sm:px-3.5 py-2 rounded-full bg-slate-950/65 hover:bg-slate-950/85 border border-white/[0.14] backdrop-blur-xl shadow-[0_10px_32px_rgba(0,0,0,0.55)] text-xs text-slate-200 transition-colors"
-  >
-    <label for="blur-slider" class="inline-flex items-center gap-1.5 cursor-pointer select-none text-slate-200 font-medium">
-      <svg class="w-3.5 h-3.5 text-amber-300" viewBox="0 0 18 18" fill="none">
-        <circle cx="9" cy="9" r="3.2" stroke="currentColor" stroke-width="1.5" />
-        <circle cx="9" cy="9" r="6.8" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 2.4" />
-      </svg>
-      <span>Blur</span>
-    </label>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="loader" id="loader" aria-hidden="true"><span></span></div>
 
-    <input
-      id="blur-slider"
-      type="range"
-      min="0"
-      max="24"
-      step="0.5"
-      value="9"
-      aria-label="Background blur level"
-      class="blur-slider"
-    />
+<script>
+(() => {
+  'use strict';
 
-    <span id="blur-value" class="w-9 text-right tabular-nums text-[11px] font-semibold text-amber-200">9px</span>
+  const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    <span class="h-3.5 w-px bg-white/15" aria-hidden="true"></span>
+  /* =========================================================================
+     1. ALL 17 CINESPOTLE PORTALS (Exact Order & Shortcuts Preserved)
+     ========================================================================= */
+  const PORTALS = [
+    { id: 1, key: '1', category: 'cinema', badge: 'V1', name: 'Movies, TV Series and Anime', href: 'https://movies-5dw.pages.dev/', desc: 'Original version — guess films, shows & anime from clues, frames & audio.' },
+    { id: 2, key: '2', category: 'cinema', badge: 'V2 · New', isNew: true, name: 'Movies, TV Series and Anime v2', href: 'https://cinemovies-v2.pages.dev/', desc: 'Upgraded version 2 — refined movie, series & anime guessing experience.' },
+    { id: 3, key: '3', category: 'games', badge: 'Trivia', name: 'Pokemon', href: 'https://pokemon-1au.pages.dev/', desc: 'Deduce Pokémon by stats, types, region & silhouette clues.' },
+    { id: 4, key: '4', category: 'cinema', badge: 'V1', name: 'Would Watch That', href: 'https://watchthat-d7i.pages.dev/', desc: 'Original version — discover movies & TV shows and build your watchlist.' },
+    { id: 5, key: '5', category: 'cinema', badge: 'V2 · New', isNew: true, name: 'Would Watch That Too', href: 'https://wouldwatchthattoo.pages.dev/', desc: 'Upgraded version 2 — explore curated picks, hidden gems & fresh watchlist favorites.' },
+    { id: 6, key: '6', category: 'cinema', badge: 'New', isNew: true, name: 'Would Play That', href: 'https://wouldplaythat.pages.dev/', desc: 'Discover curated video games, filter by vibe, difficulty & live deals, and build your backlog.' },
+    { id: 7, key: '7', category: 'cinema', badge: 'New', isNew: true, name: 'Would Read That', href: 'https://wouldreadthat.pages.dev/', desc: 'Discover curated books, literary prizes & timeless reads, and build your reading list.' },
+    { id: 8, key: '8', category: 'cinema', badge: 'Cinema', name: 'CinePalette', href: 'https://cinepalette.pages.dev/', desc: 'Identify movies & explore cinema through iconic color palettes.' },
+    { id: 9, key: '9', category: 'games', badge: 'Game', name: 'Choice Game', href: 'https://choice-game-d0v.pages.dev/', desc: 'Pick between tough matchups, weigh dilemmas & trust your instincts.' },
+    { id: 10, key: '0', category: 'games', badge: 'Sports', name: 'Cricket Game', href: 'https://cricket-game-3kh.pages.dev/', desc: 'Test your cricket knowledge, guess iconic players & chase match stats.' },
+    { id: 11, key: '-', category: 'games', badge: 'Sports', name: 'Football Card', href: 'https://football-card.pages.dev/', desc: 'Spot football stars from player cards, ratings, clubs & career stats.' },
+    { id: 12, key: '=', category: 'games', badge: 'Deduction', name: 'Among Us', href: 'https://amongus-3kp.pages.dev/', desc: 'Spot the impostor, complete tasks & test your social deduction skills.' },
+    { id: 13, key: 'G', category: 'games', badge: 'Arcade', name: 'Mini Games', href: 'https://minigames-ik3.pages.dev/', desc: 'Jump into quick arcade challenges across movies, anime, Pokémon & trivia.' },
+    { id: 14, key: 'M', category: 'games', badge: 'Geography', name: 'Maps Game', href: 'https://mapsgame.pages.dev/', desc: 'Explore the globe, pinpoint iconic locations & test your geography skills.' },
+    { id: 15, key: 'A', category: 'games', badge: 'New', isNew: true, name: 'GuessASAP', href: 'https://guessasap.pages.dev/', desc: '50 seconds, 10 progressive clues — guess 300+ global, Indian & historical icons fast.' },
+    { id: 16, key: 'T', category: 'games', badge: 'Code', isNew: true, name: 'MechaTech', href: 'https://mechatech-5bg.pages.dev/', desc: '13 coding mini-games across 13 languages, hacking, AI/ML & a WPM code typing studio.' },
+    { id: 17, key: 'W', category: 'games', badge: 'Words', name: 'Word Game', href: 'https://word-game-e9l.pages.dev/', desc: 'Crack clever word puzzles, sharpen your vocabulary & keep your streak alive.' }
+  ];
 
-    <!-- Subtle Hover Chimes Toggle -->
-    <button
-      id="sound-toggle"
-      type="button"
-      aria-pressed="true"
-      title="Toggle gentle hover chimes"
-      class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-white/[0.08] hover:bg-white/[0.16] text-amber-300 hover:text-amber-200 cursor-pointer transition-colors"
-    >
-      <svg id="sound-icon-on" class="w-3.5 h-3.5" viewBox="0 0 18 18" fill="none">
-        <path d="M3.5 7H6.2L9.8 4V14L6.2 11H3.5V7Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
-        <path d="M12.4 6.5C13.3 7.4 13.3 10.6 12.4 11.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
-        <path d="M14.3 4.8C16 6.8 16 11.2 14.3 13.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
-      </svg>
-      <svg id="sound-icon-off" class="w-3.5 h-3.5 hidden text-slate-400" viewBox="0 0 18 18" fill="none">
-        <path d="M3.5 7H6.2L9.8 4V14L6.2 11H3.5V7Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
-        <path d="M12.5 7L15.5 11M15.5 7L12.5 11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
-      </svg>
-    </button>
+  /* =========================================================================
+     2. GENERATIVE NOCTURNAL AMBIENT AUDIO ENGINE (Web Audio API + Low-Pass Muffle)
+     ========================================================================= */
+  function createAmbientAudioStore() {
+    let ctx = null;
+    let masterGain = null;
+    let filterNode = null;
+    let isInitialized = false;
+    let isMuted = true;
+    let isMuffled = false;
+    let sparkleTimer = null;
 
-    <!-- Local Video Picker (Loads your .mp4 immediately if previewing in sandbox) -->
-    <label
-      for="video-file-input"
-      title="Load or replace background video (.mp4 / .webm)"
-      class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.08] hover:bg-white/[0.16] text-slate-100 hover:text-white cursor-pointer transition-colors"
-    >
-      <svg class="w-3.5 h-3.5 text-amber-300" viewBox="0 0 18 18" fill="none">
-        <rect x="2.5" y="4" width="9.5" height="10" rx="2" stroke="currentColor" stroke-width="1.4" />
-        <path d="M12 7.3L15.5 5.3V12.7L12 10.7V7.3Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
-      </svg>
-      <span class="hidden sm:inline font-medium">Video</span>
-    </label>
-    <input
-      id="video-file-input"
-      type="file"
-      accept="video/mp4,video/webm,video/*"
-      class="hidden"
-    />
-  </aside>
+    function buildGraph() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return false;
+      ctx = new AudioCtx();
 
-  <script>
-    (function () {
-      'use strict';
+      filterNode = ctx.createBiquadFilter();
+      filterNode.type = 'lowpass';
+      filterNode.frequency.value = 2400;
+      filterNode.Q.value = 0.7;
 
-      const prefersReducedMotion =
-        window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      masterGain = ctx.createGain();
+      masterGain.gain.value = 0.0001;
 
-      // =========================================================================
-      // 1. Toast Notification Helper
-      // =========================================================================
-      const statusToast = document.getElementById('status-toast');
-      const statusToastText = document.getElementById('status-toast-text');
-      let toastTimer = null;
+      filterNode.connect(masterGain);
+      masterGain.connect(ctx.destination);
 
-      function showToast(message, duration = 2200) {
-        if (!statusToast || !statusToastText) return;
-        statusToastText.textContent = message;
-        statusToast.classList.remove('opacity-0', '-translate-y-3');
-        statusToast.classList.add('opacity-100', 'translate-y-0');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          statusToast.classList.add('opacity-0', '-translate-y-3');
-          statusToast.classList.remove('opacity-100', 'translate-y-0');
-        }, duration);
-      }
+      // Warm nocturnal drone chord (D2, A2, E3, F#3, A3) with slow LFO breathing
+      const freqs = [73.42, 110.0, 164.81, 185.0, 220.0];
+      freqs.forEach((f, idx) => {
+        const osc = ctx.createOscillator();
+        const voiceGain = ctx.createGain();
+        const lfo = ctx.createOscillator();
+        const lfoGain = ctx.createGain();
 
-      // =========================================================================
-      // 2. Subtle Web Audio Cosmic Hover & Launch Chimes
-      // =========================================================================
-      const soundToggle = document.getElementById('sound-toggle');
-      const soundIconOn = document.getElementById('sound-icon-on');
-      const soundIconOff = document.getElementById('sound-icon-off');
-      let soundEnabled = true;
-      let audioCtx = null;
+        osc.type = idx < 2 ? 'sine' : 'triangle';
+        osc.frequency.value = f + (idx - 2) * 0.14;
 
-      function getAudioContext() {
-        try {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (!AudioCtx) return null;
-          if (!audioCtx) audioCtx = new AudioCtx();
-          if (audioCtx.state === 'suspended') {
-            audioCtx.resume().catch(() => {});
-          }
-          return audioCtx;
-        } catch (err) {
-          return null;
-        }
-      }
+        const baseAmp = idx === 0 ? 0.16 : idx === 1 ? 0.11 : 0.055;
+        voiceGain.gain.value = baseAmp;
 
-      function playCosmicTone(freq = 587.33, volume = 0.02, duration = 0.2) {
-        if (!soundEnabled) return;
-        try {
-          const ctx = getAudioContext();
-          if (!ctx || ctx.state !== 'running') return;
-          const now = ctx.currentTime;
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, now);
-          osc.frequency.exponentialRampToValueAtTime(freq * 1.03, now + duration);
+        lfo.type = 'sine';
+        lfo.frequency.value = 0.06 + idx * 0.023;
+        lfoGain.gain.value = baseAmp * 0.35;
 
-          gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.linearRampToValueAtTime(volume, now + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        lfo.connect(lfoGain);
+        lfoGain.connect(voiceGain.gain);
+        osc.connect(voiceGain);
+        voiceGain.connect(filterNode);
 
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now);
-          osc.stop(now + duration + 0.02);
-        } catch (err) {
-          // Silently ignore audio autoplay restrictions
-        }
-      }
-
-      window.addEventListener('pointerdown', () => getAudioContext(), { once: true });
-
-      if (soundToggle) {
-        soundToggle.addEventListener('click', () => {
-          soundEnabled = !soundEnabled;
-          soundToggle.setAttribute('aria-pressed', String(soundEnabled));
-          if (soundIconOn) soundIconOn.classList.toggle('hidden', !soundEnabled);
-          if (soundIconOff) soundIconOff.classList.toggle('hidden', soundEnabled);
-          if (soundEnabled) {
-            getAudioContext();
-            playCosmicTone(659.25, 0.025, 0.2);
-          }
-          showToast(soundEnabled ? 'Hover chimes enabled' : 'Hover chimes muted', 1400);
-        });
-      }
-
-      // =========================================================================
-      // 3. Background Galaxy Video Loader, Instant Canvas Fallback & Blur Slider
-      // =========================================================================
-      const bgVideo = document.getElementById('bg-video');
-      const galaxyFallbackCanvas = document.getElementById('galaxy-fallback-canvas');
-      const galaxyFallbackCtx = galaxyFallbackCanvas ? galaxyFallbackCanvas.getContext('2d') : null;
-      const blurSlider = document.getElementById('blur-slider');
-      const blurValue = document.getElementById('blur-value');
-      const videoFileInput = document.getElementById('video-file-input');
-      const videoDropOverlay = document.getElementById('video-drop-overlay');
-      const backdropModeLabel = document.getElementById('backdrop-mode-label');
-      let customVideoObjectUrl = null;
-      let bgVideoActive = false;
-
-      function updateBlur(val) {
-        const numeric = parseFloat(val);
-        const clamped = Number.isNaN(numeric) ? 9 : Math.max(0, Math.min(24, numeric));
-        document.documentElement.style.setProperty('--bg-blur', `${clamped}px`);
-        if (blurValue) blurValue.textContent = `${clamped}px`;
-      }
-
-      if (blurSlider) {
-        updateBlur(blurSlider.value);
-        blurSlider.addEventListener('input', (e) => updateBlur(e.target.value));
-      }
-
-      // Lightweight live dark-but-bright galaxy canvas while MP4 buffers or if autoplay is paused
-      let galW = 1;
-      let galH = 1;
-      const galArms = Array.from({ length: 140 }, (_, i) => {
-        const arm = i % 3;
-        const frac = (i / 140);
-        const angle = arm * ((Math.PI * 2) / 3) + frac * 5.2 + (Math.sin(i * 12.9898) * 0.45);
-        const palette = [
-          [255, 226, 150],
-          [56, 218, 248],
-          [217, 70, 239],
-          [165, 180, 252],
-        ];
-        return {
-          angle,
-          radius: 0.05 + frac * 0.44,
-          size: 1.4 + (1 - frac) * 3.8,
-          col: palette[i % palette.length],
-          alpha: 0.25 + (1 - frac) * 0.55,
-        };
+        osc.start();
+        lfo.start();
       });
 
-      function resizeGalaxyFallback() {
-        if (!galaxyFallbackCanvas || !galaxyFallbackCtx) return;
-        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-        galW = Math.max(1, window.innerWidth || document.documentElement.clientWidth || 1);
-        galH = Math.max(1, window.innerHeight || document.documentElement.clientHeight || 1);
-        galaxyFallbackCanvas.width = Math.floor(galW * dpr);
-        galaxyFallbackCanvas.height = Math.floor(galH * dpr);
-        galaxyFallbackCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      // Soft nocturnal valley breeze (filtered pink-ish noise)
+      const bufSize = ctx.sampleRate * 3;
+      const noiseBuf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+      const out = noiseBuf.getChannelData(0);
+      let b0 = 0, b1 = 0, b2 = 0;
+      for (let i = 0; i < bufSize; i++) {
+        const white = Math.random() * 2 - 1;
+        b0 = 0.997 * b0 + white * 0.029;
+        b1 = 0.985 * b1 + white * 0.032;
+        b2 = 0.950 * b2 + white * 0.048;
+        out[i] = (b0 + b1 + b2) * 0.25;
+      }
+      const noiseSrc = ctx.createBufferSource();
+      noiseSrc.buffer = noiseBuf;
+      noiseSrc.loop = true;
+
+      const windFilter = ctx.createBiquadFilter();
+      windFilter.type = 'bandpass';
+      windFilter.frequency.value = 440;
+      windFilter.Q.value = 0.9;
+
+      const windGain = ctx.createGain();
+      windGain.gain.value = 0.09;
+
+      noiseSrc.connect(windFilter);
+      windFilter.connect(windGain);
+      windGain.connect(filterNode);
+      noiseSrc.start();
+
+      // Occasional distant nocturnal dewdrop harmonics
+      const notes = [440, 493.88, 587.33, 659.25, 739.99, 880];
+      sparkleTimer = setInterval(() => {
+        if (!ctx || isMuted || ctx.state !== 'running') return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = notes[Math.floor(Math.random() * notes.length)];
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(0.032, now + 0.14);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 2.6);
+        osc.connect(g);
+        g.connect(filterNode);
+        osc.start(now);
+        osc.stop(now + 2.7);
+      }, 3400);
+
+      return true;
+    }
+
+    const store = {
+      get isInitialized() { return isInitialized; },
+      initAudio() {
+        isInitialized = true;
+      },
+      toggleMute() {
+        if (!ctx) {
+          if (!buildGraph()) return true;
+        }
+        if (ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        isMuted = !isMuted;
+        const now = ctx.currentTime;
+        masterGain.gain.cancelScheduledValues(now);
+        masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
+        masterGain.gain.linearRampToValueAtTime(isMuted ? 0.0001 : 0.24, now + 0.85);
+        return isMuted;
+      },
+      setMuffled(muffled) {
+        isMuffled = Boolean(muffled);
+        if (!ctx || !filterNode) return;
+        const now = ctx.currentTime;
+        filterNode.frequency.cancelScheduledValues(now);
+        filterNode.frequency.setValueAtTime(filterNode.frequency.value, now);
+        filterNode.frequency.exponentialRampToValueAtTime(isMuffled ? 310 : 2400, now + 0.75);
+      }
+    };
+    return store;
+  }
+
+  /* =========================================================================
+     3. PROCEDURAL BOTANICAL SPRITE ATLAS (4 Glowing Flowers + 2 Leaves + Dust + Light Ray)
+     ========================================================================= */
+  function buildBotanicalAtlas() {
+    const W = 1024;
+    const H = 512;
+    const c = document.createElement('canvas');
+    c.width = W;
+    c.height = H;
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, W, H);
+
+    const drawFlower = (cx, cy, petals, outerLen, widthRatio, innerGlow, outerTint, notched) => {
+      ctx.save();
+      ctx.translate(cx, cy);
+
+      // Soft nocturnal bioluminescent halo behind blossom
+      const halo = ctx.createRadialGradient(0, 0, 8, 0, 0, outerLen * 1.15);
+      halo.addColorStop(0, innerGlow);
+      halo.addColorStop(0.5, 'rgba(245,239,226,0.16)');
+      halo.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(0, 0, outerLen * 1.15, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Layered translucent petals
+      for (let i = 0; i < petals; i++) {
+        ctx.save();
+        ctx.rotate((i / petals) * Math.PI * 2 + (i % 2) * 0.04);
+        const pGrad = ctx.createLinearGradient(0, 0, 0, -outerLen);
+        pGrad.addColorStop(0, 'rgba(255,250,236,0.96)');
+        pGrad.addColorStop(0.32, outerTint);
+        pGrad.addColorStop(0.88, 'rgba(245,239,226,0.68)');
+        pGrad.addColorStop(1, 'rgba(245,239,226,0.06)');
+        ctx.fillStyle = pGrad;
+
+        const w = outerLen * widthRatio;
+        ctx.beginPath();
+        ctx.moveTo(0, -4);
+        if (notched) {
+          ctx.bezierCurveTo(-w, -outerLen * 0.35, -w * 0.9, -outerLen * 0.88, -w * 0.24, -outerLen);
+          ctx.lineTo(0, -outerLen * 0.88);
+          ctx.lineTo(w * 0.24, -outerLen);
+          ctx.bezierCurveTo(w * 0.9, -outerLen * 0.88, w, -outerLen * 0.35, 0, -4);
+        } else {
+          ctx.bezierCurveTo(-w, -outerLen * 0.35, -w * 0.72, -outerLen * 0.9, 0, -outerLen);
+          ctx.bezierCurveTo(w * 0.72, -outerLen * 0.9, w, -outerLen * 0.35, 0, -4);
+        }
+        ctx.closePath();
+        ctx.fill();
+
+        // Delicate luminous center vein
+        ctx.strokeStyle = 'rgba(255,252,240,0.28)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(0, -6);
+        ctx.lineTo(0, -outerLen * 0.72);
+        ctx.stroke();
+        ctx.restore();
       }
 
-      function renderGalaxyFallback(ts) {
-        if (!galaxyFallbackCtx || bgVideoActive) return;
-        if (galW <= 1 || galH <= 1) resizeGalaxyFallback();
-        const t = (ts || performance.now()) * 0.00018;
-        const cx = galW * 0.5;
-        const cy = galH * 0.48;
-        const span = Math.min(galW, galH);
+      // Radiant pollen core
+      const core = ctx.createRadialGradient(0, 0, 2, 0, 0, 28);
+      core.addColorStop(0, 'rgba(255,253,242,1)');
+      core.addColorStop(0.45, 'rgba(255,222,148,0.88)');
+      core.addColorStop(1, 'rgba(255,200,110,0)');
+      ctx.fillStyle = core;
+      ctx.beginPath();
+      ctx.arc(0, 0, 28, 0, Math.PI * 2);
+      ctx.fill();
 
-        galaxyFallbackCtx.globalCompositeOperation = 'source-over';
-        galaxyFallbackCtx.fillStyle = '#03040a';
-        galaxyFallbackCtx.fillRect(0, 0, galW, galH);
+      ctx.restore();
+    };
 
-        galaxyFallbackCtx.globalCompositeOperation = 'screen';
-        const blobs = [
-          { x: cx, y: cy, r: span * 0.42, c0: 'rgba(255, 224, 152, 0.45)', c1: 'rgba(245, 158, 11, 0.16)' },
-          { x: cx - span * 0.22 * Math.cos(t), y: cy - span * 0.12 * Math.sin(t), r: span * 0.46, c0: 'rgba(34, 211, 238, 0.34)', c1: 'rgba(59, 130, 246, 0.1)' },
-          { x: cx + span * 0.24 * Math.cos(t * 0.9), y: cy + span * 0.14 * Math.sin(t * 0.9), r: span * 0.48, c0: 'rgba(217, 70, 239, 0.32)', c1: 'rgba(129, 140, 248, 0.12)' },
-        ];
-        blobs.forEach((b) => {
-          const g = galaxyFallbackCtx.createRadialGradient(b.x, b.y, 4, b.x, b.y, b.r);
-          g.addColorStop(0, b.c0);
-          g.addColorStop(0.5, b.c1);
-          g.addColorStop(1, 'rgba(0,0,0,0)');
-          galaxyFallbackCtx.fillStyle = g;
-          galaxyFallbackCtx.fillRect(0, 0, galW, galH);
-        });
+    // Row 0: Four distinct glowing flower species (each 256x256 cell)
+    drawFlower(128, 128, 7, 94, 0.44, 'rgba(255,244,214,0.45)', 'rgba(248,238,218,0.88)', false); // Night Anemone
+    drawFlower(384, 128, 8, 92, 0.36, 'rgba(255,214,170,0.42)', 'rgba(244,216,196,0.86)', true);  // Moonlit Cosmos
+    drawFlower(640, 128, 6, 98, 0.30, 'rgba(205,232,255,0.42)', 'rgba(222,236,250,0.86)', false); // Starlight Lily
+    drawFlower(896, 128, 5, 86, 0.56, 'rgba(232,226,255,0.40)', 'rgba(236,230,248,0.84)', false); // Nocturne Blossom
 
-        for (let i = 0; i < galArms.length; i++) {
-          const st = galArms[i];
-          const a = st.angle + (prefersReducedMotion ? 0 : t * 0.55);
-          const x = cx + Math.cos(a) * st.radius * galW * 0.86;
-          const y = cy + Math.sin(a) * st.radius * galH * 0.72;
-          const g = galaxyFallbackCtx.createRadialGradient(x, y, 0, x, y, st.size * 3.5);
-          g.addColorStop(0, `rgba(${st.col[0]}, ${st.col[1]}, ${st.col[2]}, ${st.alpha.toFixed(2)})`);
-          g.addColorStop(1, 'rgba(0,0,0,0)');
-          galaxyFallbackCtx.fillStyle = g;
-          galaxyFallbackCtx.beginPath();
-          galaxyFallbackCtx.arc(x, y, st.size * 3.5, 0, Math.PI * 2);
-          galaxyFallbackCtx.fill();
-        }
+    // Row 1 Cell 0: Slender Night Fern / Botanical Leaf
+    ctx.save();
+    ctx.translate(128, 384);
+    const leafG1 = ctx.createLinearGradient(0, 92, 0, -96);
+    leafG1.addColorStop(0, 'rgba(34,64,52,0.18)');
+    leafG1.addColorStop(0.35, 'rgba(72,118,96,0.72)');
+    leafG1.addColorStop(0.85, 'rgba(130,178,150,0.82)');
+    leafG1.addColorStop(1, 'rgba(220,242,228,0.22)');
+    ctx.fillStyle = leafG1;
+    ctx.beginPath();
+    ctx.moveTo(0, 92);
+    ctx.bezierCurveTo(-48, 30, -40, -56, 0, -98);
+    ctx.bezierCurveTo(40, -56, 48, 30, 0, 92);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(218,238,224,0.34)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, 82);
+    ctx.lineTo(0, -84);
+    ctx.stroke();
+    ctx.restore();
 
-        if (!prefersReducedMotion) {
-          requestAnimationFrame(renderGalaxyFallback);
-        }
-      }
+    // Row 1 Cell 1: Broad Dewy Night Meadow Leaf
+    ctx.save();
+    ctx.translate(384, 384);
+    const leafG2 = ctx.createRadialGradient(0, -18, 8, 0, 0, 98);
+    leafG2.addColorStop(0, 'rgba(116,162,140,0.8)');
+    leafG2.addColorStop(0.6, 'rgba(46,84,72,0.72)');
+    leafG2.addColorStop(1, 'rgba(20,40,36,0.08)');
+    ctx.fillStyle = leafG2;
+    ctx.beginPath();
+    ctx.moveTo(0, 90);
+    ctx.bezierCurveTo(-78, 44, -72, -52, 0, -92);
+    ctx.bezierCurveTo(72, -52, 78, 44, 0, 90);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
 
-      function markVideoReady(labelText) {
-        if (!bgVideo) return;
-        bgVideo.classList.add('is-playing');
-        bgVideoActive = true;
-        bgVideo.play().catch(() => {});
-        if (backdropModeLabel && labelText) {
-          backdropModeLabel.textContent = labelText;
-        }
-      }
+    // Row 1 Cell 2: Soft Glowing Bokeh Orb (Dust & Dispersed Particles)
+    ctx.save();
+    ctx.translate(640, 384);
+    const orb = ctx.createRadialGradient(0, 0, 2, 0, 0, 96);
+    orb.addColorStop(0, 'rgba(255,252,242,1)');
+    orb.addColorStop(0.24, 'rgba(248,236,204,0.82)');
+    orb.addColorStop(0.58, 'rgba(220,206,178,0.24)');
+    orb.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = orb;
+    ctx.beginPath();
+    ctx.arc(0, 0, 96, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
 
-      if (bgVideo) {
-        bgVideo.addEventListener('playing', () => {
-          markVideoReady('Live Galaxy Video · 17 Destinations');
-        });
-        bgVideo.addEventListener('loadeddata', () => {
-          markVideoReady('Live Galaxy Video · 17 Destinations');
-        });
-        bgVideo.addEventListener('canplay', () => {
-          markVideoReady('Live Galaxy Video · 17 Destinations');
-        });
-        if (bgVideo.readyState >= 2) {
-          markVideoReady('Live Galaxy Video · 17 Destinations');
-        }
-      }
+    // Row 1 Cell 3: Soft Diagonal Moonlit Light Ray Plume
+    ctx.save();
+    ctx.translate(896, 384);
+    ctx.rotate(-0.28);
+    const ray = ctx.createRadialGradient(0, 0, 6, 0, 0, 108);
+    ray.addColorStop(0, 'rgba(245,239,226,0.34)');
+    ray.addColorStop(0.45, 'rgba(186,214,236,0.12)');
+    ray.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.scale(0.36, 1.0);
+    ctx.fillStyle = ray;
+    ctx.beginPath();
+    ctx.arc(0, 0, 108, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
 
-      function loadLocalVideoFile(file) {
-        if (!file || !bgVideo) return;
-        if (!file.type || !file.type.startsWith('video/')) {
-          showToast('Please select a valid video file (.mp4 or .webm)', 2400);
-          return;
-        }
-        try {
-          if (customVideoObjectUrl) {
-            URL.revokeObjectURL(customVideoObjectUrl);
-          }
-          customVideoObjectUrl = URL.createObjectURL(file);
-          bgVideo.src = customVideoObjectUrl;
-          bgVideo.load();
-          bgVideo
-            .play()
-            .then(() => {
-              markVideoReady('Custom Video Active · 17 Destinations');
-              showToast(`Loaded "${file.name}"`, 2200);
-            })
-            .catch(() => {
-              markVideoReady('Custom Video Ready · 17 Destinations');
-            });
-        } catch (err) {
-          showToast('Could not load that video file', 2200);
-        }
-      }
+    return c;
+  }
 
-      if (videoFileInput) {
-        videoFileInput.addEventListener('change', (e) => {
-          const file = e.target.files && e.target.files[0];
-          if (file) loadLocalVideoFile(file);
-          e.target.value = '';
-        });
-      }
+  /* =========================================================================
+     4. INTERACTIVE 3D NIGHT FLOWER VALLEY ENGINE (Zero-Dependency WebGL)
+     ========================================================================= */
+  class NightFlowerValley {
+    constructor(containerEl, audioStore, onLoaded, onIntroDone) {
+      this.container = containerEl.querySelector('.js-canvas-container') || containerEl;
+      this.audioStore = audioStore;
+      this.onLoaded = onLoaded;
+      this.onIntroDone = onIntroDone;
 
-      // Drag-and-drop video replacement onto window
-      let dragDepth = 0;
-      window.addEventListener('dragenter', (e) => {
-        if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) {
-          dragDepth++;
-          if (videoDropOverlay) videoDropOverlay.classList.add('is-visible');
-        }
+      this.canvas = document.createElement('canvas');
+      this.container.appendChild(this.canvas);
+
+      this.LOOP_LEN = 220.0;
+      this.camZ = 0.0;
+      this.velocity = 0.0;
+      this.targetVelocity = 0.0;
+      this.introProgress = 0.0;
+      this.introComplete = false;
+      this.hoverTarget = 0.0;
+      this.hoverCurrent = 0.0;
+      this.mouse = { x: 0, y: 0, tx: 0, ty: 0, active: 0, targetActive: 0 };
+      this.scrollLock = false;
+      this.touchLastY = 0;
+      this.bootTime = performance.now();
+      this.lastTime = this.bootTime;
+      this.elapsed = 0;
+
+      this.gl = this.canvas.getContext('webgl', {
+        alpha: false,
+        antialias: true,
+        powerPreference: 'high-performance'
       });
 
-      window.addEventListener('dragover', (e) => {
-        e.preventDefault();
-      });
-
-      window.addEventListener('dragleave', () => {
-        dragDepth = Math.max(0, dragDepth - 1);
-        if (dragDepth === 0 && videoDropOverlay) {
-          videoDropOverlay.classList.remove('is-visible');
-        }
-      });
-
-      window.addEventListener('drop', (e) => {
-        e.preventDefault();
-        dragDepth = 0;
-        if (videoDropOverlay) videoDropOverlay.classList.remove('is-visible');
-        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-        if (file) loadLocalVideoFile(file);
-      });
-
-      // =========================================================================
-      // 4. Subtle Shooting Stars Canvas (No Static Background Stars)
-      // =========================================================================
-      const shootingCanvas = document.getElementById('shooting-stars-canvas');
-      const shootingCtx = shootingCanvas ? shootingCanvas.getContext('2d') : null;
-      let shootW = 1;
-      let shootH = 1;
-      let shootingStars = [];
-      let nextShootDelay = 2400;
-      let lastShootTimestamp = 0;
-
-      function resizeShootingCanvas() {
-        if (!shootingCanvas || !shootingCtx) return;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        shootW = Math.max(1, window.innerWidth || document.documentElement.clientWidth || 1);
-        shootH = Math.max(1, window.innerHeight || document.documentElement.clientHeight || 1);
-        shootingCanvas.width = Math.floor(shootW * dpr);
-        shootingCanvas.height = Math.floor(shootH * dpr);
-        shootingCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      this.resize();
+      if (this.gl) {
+        this.initWebGL();
+      } else {
+        this.init2DFallback();
       }
+      this.bindInputs();
 
-      function spawnShootingStar() {
-        const fromLeft = Math.random() < 0.6;
-        const startX = fromLeft ? Math.random() * shootW * 0.65 : shootW * (0.35 + Math.random() * 0.65);
-        const startY = Math.random() * shootH * 0.42;
-        const angle = fromLeft ? 0.34 + Math.random() * 0.28 : Math.PI - (0.34 + Math.random() * 0.28);
-        const speed = 520 + Math.random() * 360;
-        shootingStars.push({
-          x: startX,
-          y: startY,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          length: 95 + Math.random() * 90,
-          life: 0,
-          maxLife: 0.72 + Math.random() * 0.45,
-          width: 1.2 + Math.random() * 0.9,
-        });
-      }
+      // Signal engine loaded cleanly (fades out the pulsing cream dot)
+      setTimeout(() => {
+        if (this.onLoaded) this.onLoaded();
+      }, 280);
 
-      function renderShootingStars(timestamp) {
-        if (!shootingCtx) return;
-        const safeTime = Number.isFinite(timestamp) ? timestamp : performance.now();
-        const dt = lastShootTimestamp ? Math.min(0.05, Math.max(0.001, (safeTime - lastShootTimestamp) / 1000)) : 0.016;
-        lastShootTimestamp = safeTime;
+      this.raf = requestAnimationFrame((t) => this.tick(t));
+    }
 
-        if (shootW <= 1 || shootH <= 1) {
-          resizeShootingCanvas();
+    pathX(z) {
+      return Math.sin(z * 0.034) * 7.8 + Math.sin(z * 0.016 + 1.2) * 3.6;
+    }
+
+    pathY(z) {
+      return 2.35 + Math.sin(z * 0.024) * 0.45;
+    }
+
+    valleyTerrainY(lateral, z) {
+      const slope = 0.0175 * lateral * lateral;
+      const undulation = Math.sin(lateral * 0.22 + z * 0.05) * 0.85 + Math.cos(z * 0.032 - lateral * 0.14) * 0.55;
+      return -1.35 + slope + undulation;
+    }
+
+    initWebGL() {
+      const gl = this.gl;
+
+      const vsSource = `
+        precision highp float;
+        attribute vec3 aBase;      // x = lateral offset from valley center, y = y offset, z = loop z
+        attribute vec4 aMeta;      // x = tileIndex (0..7), y = baseSize, z = seed, w = kind (0=flower,1=leaf,2=dust,3=ray)
+        attribute vec3 aColor;
+
+        uniform float uTime;
+        uniform float uCamZ;
+        uniform float uLoopLen;
+        uniform float uHover;
+        uniform float uAspect;
+        uniform float uDpr;
+        uniform float uIntro;
+        uniform vec2 uMouse;
+        uniform float uMouseActive;
+        uniform mat4 uProj;
+        uniform mat4 uView;
+
+        varying float vTile;
+        varying float vAlpha;
+        varying float vHover;
+        varying float vKind;
+        varying float vSeed;
+        varying float vMouseGlow;
+        varying vec3 vColor;
+        varying float vRot;
+
+        float pathX(float z) {
+          return sin(z * 0.034) * 7.8 + sin(z * 0.016 + 1.2) * 3.6;
         }
 
-        shootingCtx.clearRect(0, 0, shootW, shootH);
+        void main() {
+          float kind = aMeta.w;
+          float seed = aMeta.z;
 
-        if (!prefersReducedMotion) {
-          nextShootDelay -= dt * 1000;
-          if (nextShootDelay <= 0 && shootingStars.length < 2) {
-            spawnShootingStar();
-            nextShootDelay = 4200 + Math.random() * 5600;
-          }
-        }
+          // Seamless infinite loop along camera -Z path
+          float relZ = mod(aBase.z - uCamZ + uLoopLen * 0.88, uLoopLen) - uLoopLen * 0.88;
+          float worldZ = uCamZ + relZ;
+          float dist = -relZ; // positive in front of camera
 
-        for (let i = shootingStars.length - 1; i >= 0; i--) {
-          const s = shootingStars[i];
-          s.life += dt;
-          if (s.life >= s.maxLife) {
-            shootingStars.splice(i, 1);
-            continue;
-          }
+          float cx = pathX(worldZ);
+          vec3 pos = vec3(cx + aBase.x, aBase.y, worldZ);
 
-          s.x += s.vx * dt;
-          s.y += s.vy * dt;
-
-          const progress = s.life / s.maxLife;
-          const fade = Math.sin(progress * Math.PI);
-          const mag = Math.hypot(s.vx, s.vy) || 1;
-          const tailX = s.x - (s.vx / mag) * s.length;
-          const tailY = s.y - (s.vy / mag) * s.length;
-
-          if (!Number.isFinite(s.x) || !Number.isFinite(s.y) || !Number.isFinite(tailX) || !Number.isFinite(tailY)) {
-            shootingStars.splice(i, 1);
-            continue;
+          // Gentle botanical night breeze sway & rising dust
+          if (kind < 1.5) {
+            float sway = sin(uTime * (0.9 + seed * 0.6) + seed * 31.4 + worldZ * 0.12);
+            pos.x += sway * (kind < 0.5 ? 0.18 : 0.12);
+            pos.y += cos(uTime * 0.7 + seed * 19.0) * 0.07;
+          } else if (kind < 2.5) {
+            pos.y += mod(uTime * (0.45 + seed * 0.5) + seed * 10.0, 12.0) - 2.0;
+            pos.x += sin(uTime * 0.6 + seed * 24.0) * 0.9;
+          } else {
+            pos.x += sin(uTime * 0.18 + seed * 8.0) * 2.5;
           }
 
-          const grad = shootingCtx.createLinearGradient(s.x, s.y, tailX, tailY);
-          grad.addColorStop(0, `rgba(255, 250, 232, ${(0.82 * fade).toFixed(3)})`);
-          grad.addColorStop(0.3, `rgba(253, 214, 138, ${(0.38 * fade).toFixed(3)})`);
-          grad.addColorStop(1, 'rgba(253, 214, 138, 0)');
+          // Hover transition: disperse blossoms outward & upward into floating glowing particles
+          if (uHover > 0.001 && kind < 2.5) {
+            float ang = seed * 6.283185 + uTime * 0.22;
+            float spread = (5.5 + 14.0 * fract(seed * 7.31)) * uHover * uHover;
+            pos.x += cos(ang) * spread;
+            pos.y += (1.8 + 8.5 * fract(seed * 13.7)) * uHover;
+            pos.z += sin(ang) * spread * 0.45;
+          }
 
-          shootingCtx.strokeStyle = grad;
-          shootingCtx.lineWidth = s.width;
-          shootingCtx.lineCap = 'round';
-          shootingCtx.beginPath();
-          shootingCtx.moveTo(s.x, s.y);
-          shootingCtx.lineTo(tailX, tailY);
-          shootingCtx.stroke();
+          // Intro lift from mist
+          pos.y -= (1.0 - uIntro) * 3.2;
 
-          // Soft head glow
-          const headGrad = shootingCtx.createRadialGradient(s.x, s.y, 0, s.x, s.y, 5.5);
-          headGrad.addColorStop(0, `rgba(255, 253, 245, ${(0.75 * fade).toFixed(3)})`);
-          headGrad.addColorStop(1, 'rgba(255, 253, 245, 0)');
-          shootingCtx.fillStyle = headGrad;
-          shootingCtx.beginPath();
-          shootingCtx.arc(s.x, s.y, 5.5, 0, Math.PI * 2);
-          shootingCtx.fill();
+          vec4 viewPos = uView * vec4(pos, 1.0);
+          vec4 clipPos = uProj * viewPos;
+
+          // Screen-space cursor repulsion & proximity glow
+          vec2 ndc = clipPos.xy / max(clipPos.w, 0.0001);
+          vec2 delta = ndc - uMouse;
+          delta.x *= uAspect;
+          float dMouse = length(delta);
+          float pushRadius = 0.42;
+          float push = smoothstep(pushRadius, 0.0, dMouse) * uMouseActive * step(0.0, dist);
+          if (dMouse > 0.0005 && push > 0.001 && kind < 2.5) {
+            vec2 dir = delta / dMouse;
+            float strength = (0.14 + 0.12 * (1.0 - smoothstep(4.0, 65.0, dist))) * push * push;
+            clipPos.x += (dir.x / uAspect) * strength * clipPos.w;
+            clipPos.y += dir.y * strength * clipPos.w;
+          }
+
+          gl_Position = clipPos;
+
+          // Approach blooming curve (flowers bloom as they approach, leaves grow further back)
+          float bloomScale = 1.0;
+          if (kind < 0.5) {
+            bloomScale = smoothstep(138.0, 22.0, dist);
+            bloomScale = 0.24 + 0.76 * bloomScale;
+          } else if (kind < 1.5) {
+            bloomScale = 0.35 + 0.65 * smoothstep(155.0, 42.0, dist);
+          } else if (kind < 2.5) {
+            bloomScale = 0.6 + 0.4 * sin(uTime * 2.0 + seed * 40.0);
+          }
+
+          // Shrink subtly into glowing orbs during hover dispersal
+          float hoverSize = mix(1.0, kind < 1.5 ? 0.52 : 1.35, uHover);
+
+          float perspective = (kind > 2.5 ? 920.0 : 410.0) / max(-viewPos.z, 1.5);
+          float ptSize = aMeta.y * bloomScale * hoverSize * perspective * uDpr;
+          gl_PointSize = clamp(ptSize, 1.5, kind > 2.5 ? 420.0 : 118.0 * uDpr);
+
+          // Atmospheric depth fog + near-lens soft fade
+          float nearFade = smoothstep(1.4, 7.5, dist);
+          float farFade = 1.0 - smoothstep(78.0, 178.0, dist);
+          float baseAlpha = kind < 0.5 ? 0.96 : (kind < 1.5 ? 0.68 : (kind < 2.5 ? 0.72 : 0.24));
+          vAlpha = nearFade * farFade * baseAlpha * uIntro * (kind > 2.5 ? (1.0 - uHover * 0.6) : 1.0);
+
+          vTile = aMeta.x;
+          vHover = uHover;
+          vKind = kind;
+          vSeed = seed;
+          vMouseGlow = push;
+          vColor = aColor;
+          vRot = seed * 6.28318 + sin(uTime * 0.45 + seed * 15.0) * 0.22;
+        }
+      `;
+
+      const fsSource = `
+        precision highp float;
+        uniform sampler2D uAtlas;
+        uniform float uTime;
+
+        varying float vTile;
+        varying float vAlpha;
+        varying float vHover;
+        varying float vKind;
+        varying float vSeed;
+        varying float vMouseGlow;
+        varying vec3 vColor;
+        varying float vRot;
+
+        vec4 sampleTile(float idx, vec2 uv) {
+          float col = mod(idx, 4.0);
+          float row = floor(idx / 4.0);
+          vec2 cellUv = (vec2(col, row) + uv) / vec2(4.0, 2.0);
+          return texture2D(uAtlas, cellUv);
         }
 
-        requestAnimationFrame(renderShootingStars);
-      }
+        void main() {
+          if (vAlpha <= 0.008) discard;
 
-      // =========================================================================
-      // 5. Blurred Mouse-Following Circle, Whisper Dust Trail & Smooth Parallax
-      // =========================================================================
-      const cursorAura = document.getElementById('cursor-aura');
-      const magicRing = document.getElementById('magic-cursor-ring');
-      const magicDot = document.getElementById('magic-cursor-dot');
-      const sparkleCanvas = document.getElementById('sparkle-canvas');
-      const sparkleCtx = sparkleCanvas ? sparkleCanvas.getContext('2d') : null;
+          // Rotate point sprite UV smoothly around center
+          vec2 p = gl_PointCoord - 0.5;
+          float c = cos(vRot);
+          float s = sin(vRot);
+          vec2 rotUv = vec2(p.x * c - p.y * s, p.x * s + p.y * c) + 0.5;
+          if (rotUv.x < 0.0 || rotUv.x > 1.0 || rotUv.y < 0.0 || rotUv.y > 1.0) discard;
 
-      let sparkleW = 1;
-      let sparkleH = 1;
-      let dustParticles = [];
+          vec4 sprite = sampleTile(vTile, rotUv);
+          vec4 orb = sampleTile(6.0, gl_PointCoord);
 
-      const pointer = {
-        x: window.innerWidth * 0.5,
-        y: window.innerHeight * 0.5,
-        visible: false,
+          // During hover dispersal, blossoms & leaves dissolve smoothly into luminous bokeh orbs
+          float dissolve = vKind < 1.5 ? vHover * 0.88 : 0.0;
+          vec4 tex = mix(sprite, orb, dissolve);
+
+          if (tex.a < 0.02) discard;
+
+          // Warm cursor proximity glow + subtle bioluminescent shimmer
+          float shimmer = 0.92 + 0.08 * sin(uTime * 2.2 + vSeed * 50.0);
+          vec3 glowTint = vec3(1.0, 0.94, 0.82);
+          vec3 col = tex.rgb * vColor * shimmer;
+          col = mix(col, glowTint * 1.45, vMouseGlow * 0.65);
+          col = mix(col, glowTint * 1.25, dissolve * 0.55);
+
+          float a = tex.a * vAlpha * (1.0 + vMouseGlow * 0.35);
+          gl_FragColor = vec4(col * a, a);
+        }
+      `;
+
+      const compile = (type, src) => {
+        const sh = gl.createShader(type);
+        gl.shaderSource(sh, src);
+        gl.compileShader(sh);
+        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+          throw new Error(gl.getShaderInfoLog(sh));
+        }
+        return sh;
       };
 
-      const smoothAura = { x: pointer.x, y: pointer.y };
-      const smoothRing = { x: pointer.x, y: pointer.y };
-      const smoothDot = { x: pointer.x, y: pointer.y };
-      const smoothParallax = { x: 0, y: 0 };
+      const prog = gl.createProgram();
+      gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSource));
+      gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSource));
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+        throw new Error(gl.getProgramInfoLog(prog));
+      }
+      this.prog = prog;
 
-      // Smoothly interpolated ambient color state
-      const colorState = {
-        auraR: 245, auraG: 185, auraB: 95, auraA: 0.14,
-        targetAuraR: 245, targetAuraG: 185, targetAuraB: 95, targetAuraA: 0.14,
-        edgeR: 129, edgeG: 140, edgeB: 248, edgeA: 0.06,
-        targetEdgeR: 129, targetEdgeG: 140, targetEdgeB: 248, targetEdgeA: 0.06,
+      // Upload procedural botanical texture atlas
+      const atlasCanvas = buildBotanicalAtlas();
+      const tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlasCanvas);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      this.atlasTex = tex;
+
+      // Build rich night valley geometry: leaves + flowers + floating dust + moonlit rays
+      const isCompact = window.innerWidth <= 820;
+      const FLOWER_COUNT = isCompact ? 2400 : 4400;
+      const LEAF_COUNT = isCompact ? 1400 : 2600;
+      const DUST_COUNT = isCompact ? 280 : 520;
+      const RAY_COUNT = 14;
+      const TOTAL = FLOWER_COUNT + LEAF_COUNT + DUST_COUNT + RAY_COUNT;
+      this.pointCount = TOTAL;
+
+      const baseData = new Float32Array(TOTAL * 3);
+      const metaData = new Float32Array(TOTAL * 4);
+      const colorData = new Float32Array(TOTAL * 3);
+
+      const flowerPalettes = [
+        [0.98, 0.95, 0.87], // moonlit cream
+        [0.96, 0.82, 0.56], // candlelight gold
+        [0.78, 0.88, 0.98], // pale silver-blue
+        [0.94, 0.77, 0.78], // soft dusk blush
+        [0.83, 0.82, 0.96], // twilight mist
+        [0.84, 0.94, 0.86]  // pale moon-sage
+      ];
+      const leafPalettes = [
+        [0.24, 0.44, 0.36],
+        [0.18, 0.35, 0.32],
+        [0.32, 0.52, 0.44],
+        [0.20, 0.32, 0.38]
+      ];
+
+      let ptr = 0;
+      const pushPoint = (lx, y, z, tile, size, seed, kind, col) => {
+        baseData[ptr * 3] = lx;
+        baseData[ptr * 3 + 1] = y;
+        baseData[ptr * 3 + 2] = z;
+
+        metaData[ptr * 4] = tile;
+        metaData[ptr * 4 + 1] = size;
+        metaData[ptr * 4 + 2] = seed;
+        metaData[ptr * 4 + 3] = kind;
+
+        colorData[ptr * 3] = col[0];
+        colorData[ptr * 3 + 1] = col[1];
+        colorData[ptr * 3 + 2] = col[2];
+        ptr++;
       };
 
-      function parseRgba(str, fallback) {
-        if (!str || typeof str !== 'string') return fallback;
-        const match = str.match(/[\d.]+/g);
-        if (!match || match.length < 3) return fallback;
-        return {
-          r: Number(match[0]) || fallback.r,
-          g: Number(match[1]) || fallback.g,
-          b: Number(match[2]) || fallback.b,
-          a: match[3] !== undefined ? Number(match[3]) : fallback.a,
-        };
+      // 1. Subtle volumetric moonlit rays in the upper night sky
+      for (let i = 0; i < RAY_COUNT; i++) {
+        const z = -Math.random() * this.LOOP_LEN;
+        const lx = (Math.random() - 0.5) * 44;
+        const y = 9.0 + Math.random() * 14.0;
+        pushPoint(lx, y, z, 7.0, 26.0 + Math.random() * 16.0, Math.random(), 3.0, [0.85, 0.90, 0.96]);
       }
 
-      function setAmbientTargets(auraStr, edgeStr) {
-        const a = parseRgba(auraStr, { r: 245, g: 185, b: 95, a: 0.14 });
-        const e = parseRgba(edgeStr, { r: 129, g: 140, b: 248, a: 0.06 });
-        colorState.targetAuraR = a.r;
-        colorState.targetAuraG = a.g;
-        colorState.targetAuraB = a.b;
-        colorState.targetAuraA = Math.min(0.22, a.a);
-        colorState.targetEdgeR = e.r;
-        colorState.targetEdgeG = e.g;
-        colorState.targetEdgeB = e.b;
-        colorState.targetEdgeA = Math.min(0.14, e.a);
+      // 2. Lush night leaves & fern fronds framing the valley slopes
+      for (let i = 0; i < LEAF_COUNT; i++) {
+        const z = -Math.random() * this.LOOP_LEN;
+        const side = Math.random() < 0.5 ? -1 : 1;
+        const u = Math.pow(Math.random(), 0.78);
+        const lx = side * (1.2 + u * 31.0);
+        const y = this.valleyTerrainY(lx, z) - 0.25 + (Math.random() - 0.5) * 0.9;
+        const tile = Math.random() < 0.55 ? 4.0 : 5.0;
+        const col = leafPalettes[i % leafPalettes.length];
+        pushPoint(lx, y, z, tile, 1.55 + Math.random() * 1.4, Math.random(), 1.0, col);
       }
 
-      function resetAmbientTargets() {
-        colorState.targetAuraR = 245;
-        colorState.targetAuraG = 185;
-        colorState.targetAuraB = 95;
-        colorState.targetAuraA = 0.14;
-        colorState.targetEdgeR = 129;
-        colorState.targetEdgeG = 140;
-        colorState.targetEdgeB = 248;
-        colorState.targetEdgeA = 0.06;
+      // 3. Thousands of glowing nocturnal flowers blanketing the valley
+      for (let i = 0; i < FLOWER_COUNT; i++) {
+        const z = -Math.random() * this.LOOP_LEN;
+        const side = Math.random() < 0.5 ? -1 : 1;
+        // Concentrate lush flowers along the near banks & sweeping hillsides
+        const u = Math.pow(Math.random(), 0.85);
+        const lx = side * (0.4 + u * 30.0);
+        const y = this.valleyTerrainY(lx, z) + 0.15 + Math.random() * 0.95;
+        const tile = Math.floor(Math.random() * 4);
+        const col = flowerPalettes[Math.floor(Math.random() * flowerPalettes.length)];
+        const size = 1.05 + Math.pow(Math.random(), 1.6) * 2.15;
+        pushPoint(lx, y, z, tile, size, Math.random(), 0.0, col);
       }
 
-      function resizeSparkleCanvas() {
-        if (!sparkleCanvas || !sparkleCtx) return;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        sparkleW = Math.max(1, window.innerWidth || document.documentElement.clientWidth || 1);
-        sparkleH = Math.max(1, window.innerHeight || document.documentElement.clientHeight || 1);
-        sparkleCanvas.width = Math.floor(sparkleW * dpr);
-        sparkleCanvas.height = Math.floor(sparkleH * dpr);
-        sparkleCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      // 4. Floating golden-cream valley dust & fireflies
+      for (let i = 0; i < DUST_COUNT; i++) {
+        const z = -Math.random() * this.LOOP_LEN;
+        const lx = (Math.random() - 0.5) * 34.0;
+        const y = this.valleyTerrainY(lx, z) + 0.5 + Math.random() * 6.5;
+        pushPoint(lx, y, z, 6.0, 0.42 + Math.random() * 0.55, Math.random(), 2.0, [0.98, 0.92, 0.76]);
       }
 
-      function spawnDustMote(x, y, count = 1, burst = false) {
-        if (prefersReducedMotion || dustParticles.length > 48) return;
-        for (let i = 0; i < count; i++) {
-          const angle = Math.random() * Math.PI * 2;
-          const speed = burst ? 0.5 + Math.random() * 1.6 : 0.12 + Math.random() * 0.42;
-          dustParticles.push({
-            x: x + (Math.random() - 0.5) * (burst ? 8 : 10),
-            y: y + (Math.random() - 0.5) * (burst ? 8 : 10),
-            vx: Math.cos(angle) * speed,
-            vy: Math.sin(angle) * speed - (burst ? 0.15 : 0.12),
-            radius: burst ? 2.2 + Math.random() * 2.4 : 1.6 + Math.random() * 2.2,
-            alpha: burst ? 0.42 : 0.28,
-            decay: burst ? 0.016 + Math.random() * 0.01 : 0.012 + Math.random() * 0.008,
-            r: Math.round(colorState.auraR),
-            g: Math.round(colorState.auraG),
-            b: Math.round(colorState.auraB),
-          });
-        }
+      const makeBuf = (arr) => {
+        const b = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, b);
+        gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW);
+        return b;
+      };
+      this.baseBuf = makeBuf(baseData);
+      this.metaBuf = makeBuf(metaData);
+      this.colorBuf = makeBuf(colorData);
+
+      this.loc = {
+        aBase: gl.getAttribLocation(prog, 'aBase'),
+        aMeta: gl.getAttribLocation(prog, 'aMeta'),
+        aColor: gl.getAttribLocation(prog, 'aColor'),
+        uTime: gl.getUniformLocation(prog, 'uTime'),
+        uCamZ: gl.getUniformLocation(prog, 'uCamZ'),
+        uLoopLen: gl.getUniformLocation(prog, 'uLoopLen'),
+        uHover: gl.getUniformLocation(prog, 'uHover'),
+        uAspect: gl.getUniformLocation(prog, 'uAspect'),
+        uDpr: gl.getUniformLocation(prog, 'uDpr'),
+        uIntro: gl.getUniformLocation(prog, 'uIntro'),
+        uMouse: gl.getUniformLocation(prog, 'uMouse'),
+        uMouseActive: gl.getUniformLocation(prog, 'uMouseActive'),
+        uProj: gl.getUniformLocation(prog, 'uProj'),
+        uView: gl.getUniformLocation(prog, 'uView'),
+        uAtlas: gl.getUniformLocation(prog, 'uAtlas')
+      };
+    }
+
+    init2DFallback() {
+      this.ctx2d = this.canvas.getContext('2d');
+      this.fallbackFlowers = Array.from({ length: 240 }, () => ({
+        x: Math.random(),
+        y: Math.random(),
+        r: 2 + Math.random() * 7,
+        speed: 0.0004 + Math.random() * 0.0012,
+        phase: Math.random() * Math.PI * 2
+      }));
+    }
+
+    resize() {
+      const w = Math.max(1, window.innerWidth);
+      const h = Math.max(1, window.innerHeight);
+      this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      this.width = w;
+      this.height = h;
+      this.canvas.width = Math.floor(w * this.dpr);
+      this.canvas.height = Math.floor(h * this.dpr);
+      if (this.gl) {
+        this.gl.viewport(0, 0, this.canvas.width, this.canvas.height);
       }
+    }
 
-      let lastDustX = 0;
-      let lastDustY = 0;
+    bindInputs() {
+      window.addEventListener('resize', () => this.resize());
 
-      window.addEventListener(
-        'pointermove',
-        (e) => {
-          pointer.x = e.clientX;
-          pointer.y = e.clientY;
-          if (!pointer.visible) {
-            pointer.visible = true;
-            smoothAura.x = pointer.x;
-            smoothAura.y = pointer.y;
-            smoothRing.x = pointer.x;
-            smoothRing.y = pointer.y;
-            smoothDot.x = pointer.x;
-            smoothDot.y = pointer.y;
-            if (cursorAura) cursorAura.style.opacity = '1';
-            if (magicRing) magicRing.style.opacity = '1';
-            if (magicDot) magicDot.style.opacity = '1';
-          }
-
-          const dist = Math.hypot(pointer.x - lastDustX, pointer.y - lastDustY);
-          if (dist > 26 && e.pointerType !== 'touch') {
-            spawnDustMote(pointer.x, pointer.y, 1, false);
-            lastDustX = pointer.x;
-            lastDustY = pointer.y;
-          }
-        },
-        { passive: true }
-      );
+      window.addEventListener('pointermove', (e) => {
+        this.mouse.tx = (e.clientX / Math.max(1, this.width)) * 2 - 1;
+        this.mouse.ty = -((e.clientY / Math.max(1, this.height)) * 2 - 1);
+        this.mouse.targetActive = 1;
+      }, { passive: true });
 
       document.addEventListener('pointerleave', () => {
-        pointer.visible = false;
-        if (cursorAura) cursorAura.style.opacity = '0';
-        if (magicRing) magicRing.style.opacity = '0';
-        if (magicDot) magicDot.style.opacity = '0';
+        this.mouse.targetActive = 0;
       });
 
-      window.addEventListener(
-        'pointerdown',
-        (e) => {
-          if (magicRing) magicRing.classList.add('is-clicking');
-          if (e.pointerType !== 'touch') {
-            spawnDustMote(e.clientX, e.clientY, 5, true);
-          }
-        },
-        { passive: true }
-      );
+      // Virtual scroller on wheel (when hero is visible)
+      window.addEventListener('wheel', (e) => {
+        if (this.scrollLock) return;
+        const delta = Math.max(-240, Math.min(240, e.deltaY));
+        this.targetVelocity += delta * 0.24;
+      }, { passive: true });
 
-      window.addEventListener(
-        'pointerup',
-        () => {
-          if (magicRing) magicRing.classList.remove('is-clicking');
-        },
-        { passive: true }
-      );
+      // Virtual scroller on touch with 20x touch multiplier for effortless wandering
+      window.addEventListener('touchstart', (e) => {
+        if (this.scrollLock || !e.touches.length) return;
+        this.touchLastY = e.touches[0].clientY;
+      }, { passive: true });
 
-      // =========================================================================
-      // 6. Smooth 3D Pop-Up Card State & Damped Hover Physics
-      // =========================================================================
-      const portalCards = Array.from(document.querySelectorAll('.portal-card'));
-      const cardStates = new Map();
+      window.addEventListener('touchmove', (e) => {
+        if (this.scrollLock || !e.touches.length) return;
+        const y = e.touches[0].clientY;
+        const dy = this.touchLastY - y;
+        this.touchLastY = y;
+        this.targetVelocity += dy * 0.72;
+      }, { passive: true });
+    }
 
-      portalCards.forEach((card) => {
-        const state = {
-          el: card,
-          hovered: false,
-          tiltX: 0,
-          tiltY: 0,
-          targetTiltX: 0,
-          targetTiltY: 0,
-          liftY: 0,
-          targetLiftY: 0,
-          scale: 1,
-          targetScale: 1,
-        };
-        cardStates.set(card, state);
+    startHoverTransition() {
+      this.hoverTarget = 1.0;
+      if (this.audioStore) this.audioStore.setMuffled(true);
+    }
 
-        card.addEventListener('pointerenter', (e) => {
-          state.hovered = true;
-          state.targetLiftY = -10;
-          state.targetScale = 1.024;
-          if (magicRing) magicRing.classList.add('is-hovering');
-          if (magicDot) magicDot.classList.add('is-hovering');
+    stopHoverTransition() {
+      this.hoverTarget = 0.0;
+      if (this.audioStore) this.audioStore.setMuffled(false);
+    }
 
-          setAmbientTargets(card.dataset.aura, card.dataset.edge);
+    setScrollLocked(locked) {
+      this.scrollLock = Boolean(locked);
+    }
 
-          const note = parseFloat(card.dataset.note);
-          if (e.pointerType !== 'touch' && Number.isFinite(note)) {
-            playCosmicTone(note, 0.016, 0.18);
-          }
-        });
+    perspective(fovRad, aspect, near, far) {
+      const f = 1.0 / Math.tan(fovRad * 0.5);
+      const nf = 1.0 / (near - far);
+      return new Float32Array([
+        f / aspect, 0, 0, 0,
+        0, f, 0, 0,
+        0, 0, (far + near) * nf, -1,
+        0, 0, 2 * far * near * nf, 0
+      ]);
+    }
 
-        card.addEventListener('pointermove', (e) => {
-          if (e.pointerType === 'touch') return;
-          const rect = card.getBoundingClientRect();
-          if (rect.width <= 0 || rect.height <= 0) return;
+    lookAt(eye, center, up) {
+      let zx = eye[0] - center[0], zy = eye[1] - center[1], zz = eye[2] - center[2];
+      let len = Math.hypot(zx, zy, zz) || 1;
+      zx /= len; zy /= len; zz /= len;
 
-          const relX = (e.clientX - rect.left) / rect.width;
-          const relY = (e.clientY - rect.top) / rect.height;
+      let xx = up[1] * zz - up[2] * zy;
+      let xy = up[2] * zx - up[0] * zz;
+      let xz = up[0] * zy - up[1] * zx;
+      len = Math.hypot(xx, xy, xz) || 1;
+      xx /= len; xy /= len; xz /= len;
 
-          card.style.setProperty('--mouse-x', `${(relX * 100).toFixed(1)}%`);
-          card.style.setProperty('--mouse-y', `${(relY * 100).toFixed(1)}%`);
+      const yx = zy * xz - zz * xy;
+      const yy = zz * xx - zx * xz;
+      const yz = zx * xy - zy * xx;
 
-          if (!prefersReducedMotion) {
-            state.targetTiltY = (relX - 0.5) * 8;
-            state.targetTiltX = (0.5 - relY) * 8;
-          }
-        });
+      return new Float32Array([
+        xx, yx, zx, 0,
+        xy, yy, zy, 0,
+        xz, yz, zz, 0,
+        -(xx * eye[0] + xy * eye[1] + xz * eye[2]),
+        -(yx * eye[0] + yy * eye[1] + yz * eye[2]),
+        -(zx * eye[0] + zy * eye[1] + zz * eye[2]),
+        1
+      ]);
+    }
 
-        card.addEventListener('pointerleave', () => {
-          state.hovered = false;
-          state.targetTiltX = 0;
-          state.targetTiltY = 0;
-          state.targetLiftY = 0;
-          state.targetScale = 1;
-          if (magicRing) magicRing.classList.remove('is-hovering');
-          if (magicDot) magicDot.classList.remove('is-hovering');
-          resetAmbientTargets();
-        });
+    tick(now) {
+      const rawDt = Math.min(0.25, Math.max(0.001, (now - this.lastTime) / 1000));
+      const dt = Math.min(0.05, rawDt);
+      this.lastTime = now;
+      this.elapsed += rawDt;
 
-        card.addEventListener('focus', () => {
-          state.targetLiftY = -8;
-          state.targetScale = 1.02;
-          setAmbientTargets(card.dataset.aura, card.dataset.edge);
-        });
-
-        card.addEventListener('blur', () => {
-          if (!state.hovered) {
-            state.targetLiftY = 0;
-            state.targetScale = 1;
-            resetAmbientTargets();
-          }
-        });
-
-        card.addEventListener('click', () => {
-          const name = card.dataset.name || 'portal';
-          const note = parseFloat(card.dataset.note) || 659.25;
-          playCosmicTone(note * 1.25, 0.024, 0.24);
-          showToast(`Opening ${name}...`, 1900);
-        });
-      });
-
-      function renderInteractiveLoop() {
-        // 1. Smoothly lerp ambient aura & edge colors
-        const colorLerp = 0.07;
-        colorState.auraR += (colorState.targetAuraR - colorState.auraR) * colorLerp;
-        colorState.auraG += (colorState.targetAuraG - colorState.auraG) * colorLerp;
-        colorState.auraB += (colorState.targetAuraB - colorState.auraB) * colorLerp;
-        colorState.auraA += (colorState.targetAuraA - colorState.auraA) * colorLerp;
-
-        colorState.edgeR += (colorState.targetEdgeR - colorState.edgeR) * colorLerp;
-        colorState.edgeG += (colorState.targetEdgeG - colorState.edgeG) * colorLerp;
-        colorState.edgeB += (colorState.targetEdgeB - colorState.edgeB) * colorLerp;
-        colorState.edgeA += (colorState.targetEdgeA - colorState.edgeA) * colorLerp;
-
-        const rootStyle = document.documentElement.style;
-        rootStyle.setProperty(
-          '--aura-rgb',
-          `${Math.round(colorState.auraR)}, ${Math.round(colorState.auraG)}, ${Math.round(colorState.auraB)}`
-        );
-        rootStyle.setProperty('--aura-alpha', colorState.auraA.toFixed(3));
-        rootStyle.setProperty(
-          '--edge-rgb',
-          `${Math.round(colorState.edgeR)}, ${Math.round(colorState.edgeG)}, ${Math.round(colorState.edgeB)}`
-        );
-        rootStyle.setProperty('--edge-alpha', colorState.edgeA.toFixed(3));
-
-        // 2. Smoothly follow mouse with blurred aura, blurred circle & core
-        if (pointer.visible) {
-          smoothAura.x += (pointer.x - smoothAura.x) * 0.08;
-          smoothAura.y += (pointer.y - smoothAura.y) * 0.08;
-          smoothRing.x += (pointer.x - smoothRing.x) * 0.14;
-          smoothRing.y += (pointer.y - smoothRing.y) * 0.14;
-          smoothDot.x += (pointer.x - smoothDot.x) * 0.34;
-          smoothDot.y += (pointer.y - smoothDot.y) * 0.34;
-
-          if (cursorAura) {
-            cursorAura.style.transform = `translate3d(${smoothAura.x.toFixed(1)}px, ${smoothAura.y.toFixed(1)}px, 0) translate3d(-50%, -50%, 0)`;
-          }
-          if (magicRing) {
-            magicRing.style.transform = `translate3d(${smoothRing.x.toFixed(1)}px, ${smoothRing.y.toFixed(1)}px, 0) translate3d(-50%, -50%, 0)`;
-          }
-          if (magicDot) {
-            magicDot.style.transform = `translate3d(${smoothDot.x.toFixed(1)}px, ${smoothDot.y.toFixed(1)}px, 0) translate3d(-50%, -50%, 0)`;
-          }
-        }
-
-        // 3. Subtle mouse-driven parallax on the blurred video backdrop
-        if (!prefersReducedMotion && window.innerWidth > 0 && window.innerHeight > 0) {
-          const targetPx = pointer.visible ? ((pointer.x / window.innerWidth) - 0.5) * -18 : 0;
-          const targetPy = pointer.visible ? ((pointer.y / window.innerHeight) - 0.5) * -14 : 0;
-          smoothParallax.x += (targetPx - smoothParallax.x) * 0.05;
-          smoothParallax.y += (targetPy - smoothParallax.y) * 0.05;
-          rootStyle.setProperty('--parallax-x', `${smoothParallax.x.toFixed(2)}px`);
-          rootStyle.setProperty('--parallax-y', `${smoothParallax.y.toFixed(2)}px`);
-        }
-
-        // 4. Damped 3D card tilt & lift physics
-        cardStates.forEach((st) => {
-          const lerp = st.hovered ? 0.14 : 0.1;
-          st.tiltX += (st.targetTiltX - st.tiltX) * lerp;
-          st.tiltY += (st.targetTiltY - st.tiltY) * lerp;
-          st.liftY += (st.targetLiftY - st.liftY) * lerp;
-          st.scale += (st.targetScale - st.scale) * lerp;
-
-          if (
-            Math.abs(st.tiltX) > 0.01 ||
-            Math.abs(st.tiltY) > 0.01 ||
-            Math.abs(st.liftY) > 0.01 ||
-            Math.abs(st.scale - 1) > 0.0005 ||
-            st.hovered
-          ) {
-            st.el.style.setProperty('--tilt-x', `${st.tiltX.toFixed(2)}deg`);
-            st.el.style.setProperty('--tilt-y', `${st.tiltY.toFixed(2)}deg`);
-            st.el.style.setProperty('--lift-y', `${st.liftY.toFixed(2)}px`);
-            st.el.style.setProperty('--card-scale', st.scale.toFixed(4));
-          }
-        });
-
-        // 5. Render softly blurred cursor dust trail
-        if (sparkleCtx) {
-          if (sparkleW <= 1 || sparkleH <= 1) resizeSparkleCanvas();
-          sparkleCtx.clearRect(0, 0, sparkleW, sparkleH);
-
-          for (let i = dustParticles.length - 1; i >= 0; i--) {
-            const p = dustParticles[i];
-            p.x += p.vx;
-            p.y += p.vy;
-            p.vx *= 0.98;
-            p.vy *= 0.98;
-            p.alpha -= p.decay;
-
-            if (p.alpha <= 0.005 || !Number.isFinite(p.x) || !Number.isFinite(p.y)) {
-              dustParticles.splice(i, 1);
-              continue;
-            }
-
-            const g = sparkleCtx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.radius * 2.2);
-            g.addColorStop(0, `rgba(255, 252, 240, ${(p.alpha * 0.9).toFixed(3)})`);
-            g.addColorStop(0.5, `rgba(${p.r}, ${p.g}, ${p.b}, ${(p.alpha * 0.55).toFixed(3)})`);
-            g.addColorStop(1, `rgba(${p.r}, ${p.g}, ${p.b}, 0)`);
-            sparkleCtx.fillStyle = g;
-            sparkleCtx.beginPath();
-            sparkleCtx.arc(p.x, p.y, p.radius * 2.2, 0, Math.PI * 2);
-            sparkleCtx.fill();
-          }
-        }
-
-        requestAnimationFrame(renderInteractiveLoop);
+      // Smooth wall-clock intro glide (0 -> 1 over ~1.05s, fires onIntroDone reliably at any FPS)
+      this.introProgress = Math.min(1, Math.max(0, (now - this.bootTime) / 1050));
+      if (!this.introComplete && this.introProgress >= 0.72) {
+        this.introComplete = true;
+        if (this.onIntroDone) this.onIntroDone();
       }
 
-      // =========================================================================
-      // 7. Smooth Keyboard Shortcuts (1–9, 0, -, =, G, M, W)
-      // =========================================================================
-      function launchPortalCard(card) {
-        if (!card) return;
-        const name = card.dataset.name || 'portal';
-        const note = parseFloat(card.dataset.note) || 659.25;
-        const st = cardStates.get(card);
+      // Smooth frame-rate independent hover dispersal easing
+      const hoverLerp = 1 - Math.exp(-3.8 * rawDt);
+      this.hoverCurrent += (this.hoverTarget - this.hoverCurrent) * hoverLerp;
 
-        card.classList.add('is-highlighted');
-        if (st) {
-          st.targetLiftY = -10;
-          st.targetScale = 1.024;
-        }
-        setAmbientTargets(card.dataset.aura, card.dataset.edge);
-        playCosmicTone(note * 1.2, 0.025, 0.24);
-        showToast(`Opening ${name}...`, 2000);
+      // Virtual scroller + idle forward drift (eased to a calm pause during hover dispersal)
+      this.targetVelocity *= Math.pow(0.18, dt);
+      this.velocity += (this.targetVelocity - this.velocity) * Math.min(1, dt * 7.5);
+      const motionScale = prefersReducedMotion ? 0.12 : (1.0 - this.hoverCurrent * 0.95);
+      const idleDrift = 3.6;
+      const frameSpeed = (idleDrift + this.velocity) * motionScale;
+      this.camZ -= frameSpeed * dt;
 
-        window.open(card.href, '_blank', 'noopener,noreferrer');
+      // Update speed-reactive vignette CSS variable
+      const speedNorm = Math.min(1, Math.abs(this.velocity) / 26.0);
+      document.documentElement.style.setProperty('--vel', speedNorm.toFixed(3));
 
-        setTimeout(() => {
-          card.classList.remove('is-highlighted');
-          if (st && !st.hovered) {
-            st.targetLiftY = 0;
-            st.targetScale = 1;
-            resetAmbientTargets();
-          }
-        }, 650);
-      }
+      // Smooth mouse follow & subtle camera tilt
+      const mouseLerp = 1 - Math.exp(-6.5 * rawDt);
+      this.mouse.x += (this.mouse.tx - this.mouse.x) * mouseLerp;
+      this.mouse.y += (this.mouse.ty - this.mouse.y) * mouseLerp;
+      this.mouse.active += (this.mouse.targetActive - this.mouse.active) * (1 - Math.exp(-4.8 * rawDt));
 
-      window.addEventListener('keydown', (e) => {
-        if (e.metaKey || e.ctrlKey || e.altKey) return;
-        const tag = (e.target && e.target.tagName) || '';
-        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-
-        if (e.key >= '1' && e.key <= '9') {
-          e.preventDefault();
-          launchPortalCard(document.getElementById(`portal-${e.key}`));
-        } else if (e.key === '0') {
-          e.preventDefault();
-          launchPortalCard(document.getElementById('portal-10'));
-        } else if (e.key === '-') {
-          e.preventDefault();
-          launchPortalCard(document.getElementById('portal-11'));
-        } else if (e.key === '=') {
-          e.preventDefault();
-          launchPortalCard(document.getElementById('portal-12'));
-        } else if (e.key === 'g' || e.key === 'G') {
-          e.preventDefault();
-          launchPortalCard(document.getElementById('portal-13'));
-        } else if (e.key === 'm' || e.key === 'M') {
-          e.preventDefault();
-          launchPortalCard(document.getElementById('portal-14'));
-        } else if (e.key === 'a' || e.key === 'A') {
-          e.preventDefault();
-          launchPortalCard(document.getElementById('portal-15'));
-        } else if (e.key === 't' || e.key === 'T') {
-          e.preventDefault();
-          launchPortalCard(document.getElementById('portal-16'));
-        } else if (e.key === 'w' || e.key === 'W') {
-          e.preventDefault();
-          launchPortalCard(document.getElementById('portal-17'));
-        }
-      });
-
-      // =========================================================================
-      // 8. Resize Handling & Animation Startup
-      // =========================================================================
-      let visualsStarted = false;
-
-      function startVisuals() {
-        if (visualsStarted) return;
-        visualsStarted = true;
-        resizeGalaxyFallback();
-        resizeShootingCanvas();
-        resizeSparkleCanvas();
-        if (!bgVideoActive) {
-          requestAnimationFrame(renderGalaxyFallback);
-        }
-        requestAnimationFrame(renderShootingStars);
-        requestAnimationFrame(renderInteractiveLoop);
-      }
-
-      window.addEventListener(
-        'resize',
-        () => {
-          if (!bgVideoActive) resizeGalaxyFallback();
-          resizeShootingCanvas();
-          resizeSparkleCanvas();
-        },
-        { passive: true }
-      );
-
-      if (document.readyState === 'loading') {
-        window.addEventListener('DOMContentLoaded', startVisuals);
+      if (this.gl) {
+        this.renderWebGL();
       } else {
-        startVisuals();
+        this.render2DFallback();
       }
-    })();
-  </script>
+
+      this.raf = requestAnimationFrame((t) => this.tick(t));
+    }
+
+    renderWebGL() {
+      const gl = this.gl;
+
+      // Deep midnight valley background
+      gl.clearColor(0.008, 0.014, 0.024, 1.0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.disable(gl.DEPTH_TEST);
+
+      gl.useProgram(this.prog);
+
+      const aspect = this.width / Math.max(1, this.height);
+      const proj = this.perspective(54 * Math.PI / 180, aspect, 0.4, 240.0);
+
+      const eyeX = this.pathX(this.camZ) + this.mouse.x * 1.15;
+      const eyeY = this.pathY(this.camZ) + this.mouse.y * 0.65;
+      const lookZ = this.camZ - 18.0;
+      const lookX = this.pathX(lookZ) + this.mouse.x * 2.8;
+      const lookY = this.pathY(lookZ) - 0.55 + this.mouse.y * 1.6;
+      const view = this.lookAt([eyeX, eyeY, this.camZ], [lookX, lookY, lookZ], [0, 1, 0]);
+
+      const introEased = 1 - Math.pow(1 - this.introProgress, 3);
+
+      gl.uniform1f(this.loc.uTime, this.elapsed);
+      gl.uniform1f(this.loc.uCamZ, this.camZ);
+      gl.uniform1f(this.loc.uLoopLen, this.LOOP_LEN);
+      gl.uniform1f(this.loc.uHover, this.hoverCurrent);
+      gl.uniform1f(this.loc.uAspect, aspect);
+      gl.uniform1f(this.loc.uDpr, this.dpr);
+      gl.uniform1f(this.loc.uIntro, introEased);
+      gl.uniform2f(this.loc.uMouse, this.mouse.x, this.mouse.y);
+      gl.uniform1f(this.loc.uMouseActive, this.mouse.active);
+      gl.uniformMatrix4fv(this.loc.uProj, false, proj);
+      gl.uniformMatrix4fv(this.loc.uView, false, view);
+
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, this.atlasTex);
+      gl.uniform1i(this.loc.uAtlas, 0);
+
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.baseBuf);
+      gl.enableVertexAttribArray(this.loc.aBase);
+      gl.vertexAttribPointer(this.loc.aBase, 3, gl.FLOAT, false, 0, 0);
+
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.metaBuf);
+      gl.enableVertexAttribArray(this.loc.aMeta);
+      gl.vertexAttribPointer(this.loc.aMeta, 4, gl.FLOAT, false, 0, 0);
+
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.colorBuf);
+      gl.enableVertexAttribArray(this.loc.aColor);
+      gl.vertexAttribPointer(this.loc.aColor, 3, gl.FLOAT, false, 0, 0);
+
+      gl.drawArrays(gl.POINTS, 0, this.pointCount);
+    }
+
+    render2DFallback() {
+      const ctx = this.ctx2d;
+      if (!ctx) return;
+      ctx.fillStyle = '#03050a';
+      ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+      const t = this.elapsed;
+      this.fallbackFlowers.forEach((f) => {
+        const x = ((f.x + Math.sin(t * 0.2 + f.phase) * 0.02) * this.canvas.width);
+        const y = ((f.y + t * f.speed) % 1) * this.canvas.height;
+        const g = ctx.createRadialGradient(x, y, 0, x, y, f.r * this.dpr * 3);
+        g.addColorStop(0, 'rgba(245,239,226,0.85)');
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(x, y, f.r * this.dpr * 3, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+  }
+
+  /* =========================================================================
+     5. BOOT ENGINE & WIRE FERNHOLLOW INTERFACE + 17-PORTAL SANCTUARY
+     ========================================================================= */
+  const loader = document.getElementById('loader');
+  const ui = document.getElementById('ui');
+  const go = document.getElementById('go');
+  const sound = document.getElementById('sound');
+  const wanderLabel = document.getElementById('wanderLabel');
+  const portalsOverlay = document.getElementById('portalsOverlay');
+  const portalsScroll = document.getElementById('portalsScroll');
+  const portalsGrid = document.getElementById('portalsGrid');
+  const backToValleyBtn = document.getElementById('backToValleyBtn');
+  const logoBtn = document.getElementById('logoBtn');
+  const toastEl = document.getElementById('toast');
+
+  const audioStore = createAmbientAudioStore();
+  audioStore.initAudio();
+
+  let introShown = false;
+  let portalsOpen = false;
+  let activeFilter = 'all';
+  let toastTimer = null;
+
+  const valley = new NightFlowerValley(
+    document.getElementById('valley'),
+    audioStore,
+    () => loader.classList.add('gone'),
+    () => {
+      if (!introShown) {
+        introShown = true;
+        ui.classList.add('on');
+      }
+    }
+  );
+
+  // Expose cleanly for inspection / testing
+  window.__CINESPOTLE_VALLEY = valley;
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2000);
+  }
+
+  function renderPortals() {
+    portalsGrid.innerHTML = PORTALS.map((p) => `
+      <a
+        id="portal-${p.id}"
+        href="${p.href}"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="portal-card"
+        data-category="${p.category}"
+        data-key="${p.key.toLowerCase()}"
+        data-name="${p.name.replace(/"/g, '&quot;')}"
+      >
+        <div>
+          <div class="portal-meta">
+            <span class="portal-num">${String(p.id).padStart(2, '0')}</span>
+            <div class="portal-meta-right">
+              <span class="portal-tag ${p.isNew ? 'is-new' : ''}">${p.badge}</span>
+              <span class="portal-key" title="Press ${p.key} to open">${p.key}</span>
+            </div>
+          </div>
+          <h3 class="portal-title">${p.name}</h3>
+          <p class="portal-desc">${p.desc}</p>
+        </div>
+        <div class="portal-foot">
+          <span>Enter world</span>
+          <span class="portal-arrow" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </span>
+        </div>
+      </a>
+    `).join('');
+  }
+
+  function applyPortalFilter(filter) {
+    activeFilter = filter;
+    document.querySelectorAll('.filter-tab').forEach((tab) => {
+      const match = tab.dataset.filter === filter;
+      tab.classList.toggle('active', match);
+      tab.setAttribute('aria-selected', String(match));
+    });
+    portalsGrid.querySelectorAll('.portal-card').forEach((card) => {
+      const show = filter === 'all' || card.dataset.category === filter;
+      card.classList.toggle('is-hidden', !show);
+    });
+  }
+
+  function openPortals(filter = 'all') {
+    portalsOpen = true;
+    applyPortalFilter(filter);
+    document.body.classList.add('portals-open');
+    portalsOverlay.setAttribute('aria-hidden', 'false');
+    wanderLabel.textContent = 'Esc to wander';
+    valley.startHoverTransition();
+    valley.setScrollLocked(true);
+    portalsScroll.scrollTop = 0;
+  }
+
+  function closePortals() {
+    if (!portalsOpen) return;
+    portalsOpen = false;
+    document.body.classList.remove('portals-open');
+    portalsOverlay.setAttribute('aria-hidden', 'true');
+    wanderLabel.textContent = 'Scroll to wander';
+    valley.setScrollLocked(false);
+    valley.stopHoverTransition();
+  }
+
+  renderPortals();
+
+  // Sound toggle (starts muted, fades in & out smoothly)
+  sound.addEventListener('click', () => {
+    if (!audioStore.isInitialized) return;
+    const muted = audioStore.toggleMute();
+    sound.setAttribute('aria-pressed', String(!muted));
+    showToast(muted ? 'Ambient sound muted' : 'Night valley sound on');
+  });
+
+  // Hero round arrow CTA: hover eases flight to a stop, disperses flowers & muffles sound
+  go.addEventListener('pointerenter', () => valley.startHoverTransition());
+  go.addEventListener('pointerleave', () => {
+    if (!portalsOpen) valley.stopHoverTransition();
+  });
+  go.addEventListener('click', () => openPortals('all'));
+
+  // Header navigation buttons & pill
+  document.querySelectorAll('[data-open-portals]').forEach((btn) => {
+    btn.addEventListener('click', () => openPortals(btn.dataset.openPortals || 'all'));
+  });
+
+  // Return to serene night flower valley
+  backToValleyBtn.addEventListener('click', closePortals);
+  logoBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    closePortals();
+  });
+
+  // Category filter tabs inside Portals Sanctuary
+  document.querySelectorAll('.filter-tab').forEach((tab) => {
+    tab.addEventListener('click', () => applyPortalFilter(tab.dataset.filter));
+  });
+
+  // Portal launch feedback toast
+  portalsGrid.addEventListener('click', (e) => {
+    const card = e.target.closest('.portal-card');
+    if (card) showToast(`Opening ${card.dataset.name}`);
+  });
+
+  // Keyboard shortcuts: Esc closes portals, 1-9/0/-/=/G/M/A/T/W launch portals
+  document.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+    if (e.key === 'Escape' && portalsOpen) {
+      closePortals();
+      return;
+    }
+
+    const k = e.key.toLowerCase();
+    const match = PORTALS.find((p) => p.key.toLowerCase() === k);
+    if (match) {
+      showToast(`Opening ${match.name}`);
+      window.open(match.href, '_blank', 'noopener,noreferrer');
+    }
+  });
+})();
+</script>
 </body>
 </html>
