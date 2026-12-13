@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=overlays-content" />
   <meta name="theme-color" content="#04050b" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="description" content="CineSpotle — Cosmic portal hub to 17 web games and media discovery destinations." />
   <title>CineSpotle — Explore Your Universe</title>
 
   <!-- Modern Google Fonts: Plus Jakarta Sans & Outfit -->
@@ -12,899 +14,17 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
     rel="stylesheet"
+    referrerpolicy="no-referrer"
   />
-
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            display: ['"Plus Jakarta Sans"', 'sans-serif'],
-            sans: ['"Outfit"', '"Plus Jakarta Sans"', 'sans-serif'],
-          },
-          colors: {
-            cosmic: {
-              950: '#04050b',
-              900: '#090b14',
-              800: '#121629',
-            },
-          },
-        },
-      },
-    };
-  </script>
-
-  <style>
-    :root {
-      --stable-vh: 1vh;
-      --bg-blur: 9px;
-      --aura-rgb: 245, 185, 95;
-      --aura-alpha: 0.14;
-      --edge-rgb: 129, 140, 248;
-      --edge-alpha: 0.06;
-      --parallax-x: 0px;
-      --parallax-y: 0px;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    html {
-      scroll-behavior: smooth;
-      -webkit-text-size-adjust: 100%;
-    }
-
-    html,
-    body {
-      margin: 0;
-      padding: 0;
-      min-height: 100%;
-      background-color: #04050b;
-      color: #f8fafc;
-      font-family: 'Outfit', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      overflow-x: clip;
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-    }
-
-    body {
-      min-height: 100vh;
-      min-height: 100svh;
-      min-height: calc(var(--stable-vh, 1vh) * 100);
-    }
-
-    a,
-    button,
-    label,
-    input,
-    select,
-    textarea {
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    @media (max-width: 768px), (pointer: coarse) {
-      input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
-      textarea,
-      select {
-        font-size: 16px !important;
-      }
-    }
-
-    .hub-main {
-      padding-top: max(1rem, calc(env(safe-area-inset-top, 0px) + 0.75rem));
-      padding-bottom: max(5.5rem, calc(env(safe-area-inset-bottom, 0px) + 5.25rem));
-      padding-left: max(0.75rem, env(safe-area-inset-left, 0px));
-      padding-right: max(0.75rem, env(safe-area-inset-right, 0px));
-    }
-
-    @media (min-width: 640px) {
-      .hub-main {
-        padding-top: max(1.75rem, env(safe-area-inset-top, 0px));
-        padding-bottom: max(4rem, calc(env(safe-area-inset-bottom, 0px) + 3.5rem));
-        padding-left: max(1.5rem, env(safe-area-inset-left, 0px));
-        padding-right: max(1.5rem, env(safe-area-inset-right, 0px));
-      }
-    }
-
-    /* Full-Viewport Blurred Dark-but-Bright Galaxy Video Layer */
-    .bg-media-layer {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      overflow: hidden;
-      pointer-events: none;
-      background:
-        radial-gradient(ellipse at 50% 48%, #1d1538 0%, #0b0e1f 48%, #03040a 100%);
-      animation: pageReveal 1.05s cubic-bezier(0.16, 1, 0.3, 1) both;
-    }
-
-    @keyframes pageReveal {
-      from {
-        opacity: 0;
-        transform: scale(1.03);
-      }
-      to {
-        opacity: 1;
-        transform: scale(1);
-      }
-    }
-
-    .bg-media-filtered {
-      position: absolute;
-      inset: -6%;
-      width: 112%;
-      height: 112%;
-      filter: blur(var(--bg-blur)) brightness(0.88) contrast(1.14) saturate(1.32);
-      transform: translate3d(var(--parallax-x), var(--parallax-y), 0) scale(1.03);
-      transition: filter 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-      will-change: transform, filter;
-    }
-
-    #galaxy-fallback-canvas,
-    #bg-video {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    #galaxy-fallback-canvas {
-      z-index: 0;
-    }
-
-    #bg-video {
-      z-index: 1;
-      opacity: 0;
-      transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    #bg-video.is-playing {
-      opacity: 1;
-    }
-
-    /* Cinematic Dark Space Vignette — Keeps Edges Deep While Galaxy Glows Through */
-    .cosmic-vignette {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      pointer-events: none;
-      background:
-        radial-gradient(ellipse at 50% 44%, rgba(4, 5, 11, 0.08) 0%, rgba(4, 5, 11, 0.34) 60%, rgba(3, 4, 9, 0.78) 100%),
-        linear-gradient(180deg, rgba(4, 5, 11, 0.32) 0%, rgba(4, 5, 11, 0.06) 42%, rgba(4, 5, 11, 0.6) 100%);
-    }
-
-    /* Smoothly Interpolated Reactive Ambient Edge Wash */
-    .ambient-edge-wash {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      pointer-events: none;
-      background: radial-gradient(
-        circle at 50% 0%,
-        rgba(var(--edge-rgb), var(--edge-alpha)) 0%,
-        transparent 62%
-      );
-    }
-
-    /* Subtle Shooting Stars Overlay (Only Shooting Stars, No Static Stars) */
-    #shooting-stars-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 2;
-      pointer-events: none;
-      opacity: 0.85;
-      filter: blur(0.4px);
-    }
-
-    /* Softly Blurred Whisper-Light Cursor Dust Trail */
-    #sparkle-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 4;
-      pointer-events: none;
-      filter: blur(1.8px);
-      opacity: 0.6;
-    }
-
-    /* Soft Blurred Mouse-Following Ambient Aura */
-    #cursor-aura {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 520px;
-      height: 520px;
-      border-radius: 9999px;
-      pointer-events: none;
-      z-index: 3;
-      background: radial-gradient(
-        circle,
-        rgba(var(--aura-rgb), var(--aura-alpha)) 0%,
-        rgba(var(--aura-rgb), 0.04) 36%,
-        rgba(var(--aura-rgb), 0) 68%
-      );
-      filter: blur(28px);
-      transform: translate3d(-50%, -50%, 0);
-      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-      opacity: 0;
-      will-change: transform;
-    }
-
-    /* Softly Blurred Mouse-Following Circle & Core */
-    #magic-cursor-ring,
-    #magic-cursor-dot {
-      position: fixed;
-      top: 0;
-      left: 0;
-      border-radius: 9999px;
-      pointer-events: none;
-      opacity: 0;
-      will-change: transform, opacity;
-      display: none;
-    }
-
-    @media (hover: hover) and (pointer: fine) {
-      #magic-cursor-ring,
-      #magic-cursor-dot {
-        display: block;
-      }
-    }
-
-    #magic-cursor-ring {
-      z-index: 50;
-      width: 44px;
-      height: 44px;
-      border: 1px solid rgba(var(--aura-rgb), 0.25);
-      background: radial-gradient(
-        circle,
-        rgba(var(--aura-rgb), 0.3) 0%,
-        rgba(var(--aura-rgb), 0.1) 55%,
-        transparent 100%
-      );
-      filter: blur(8px);
-      box-shadow: 0 0 22px rgba(var(--aura-rgb), 0.22);
-      transition:
-        width 0.38s cubic-bezier(0.16, 1, 0.3, 1),
-        height 0.38s cubic-bezier(0.16, 1, 0.3, 1),
-        filter 0.38s ease,
-        border-color 0.38s ease,
-        box-shadow 0.38s ease,
-        opacity 0.4s ease;
-    }
-
-    #magic-cursor-ring.is-hovering {
-      width: 64px;
-      height: 64px;
-      filter: blur(11px);
-      border-color: rgba(var(--aura-rgb), 0.36);
-      box-shadow: 0 0 28px rgba(var(--aura-rgb), 0.28);
-    }
-
-    #magic-cursor-ring.is-clicking {
-      width: 34px;
-      height: 34px;
-      filter: blur(6px);
-    }
-
-    #magic-cursor-dot {
-      z-index: 51;
-      width: 10px;
-      height: 10px;
-      background: radial-gradient(
-        circle,
-        rgba(255, 250, 235, 0.78) 0%,
-        rgba(var(--aura-rgb), 0.3) 70%,
-        transparent 100%
-      );
-      filter: blur(2.6px);
-      box-shadow: 0 0 10px rgba(var(--aura-rgb), 0.35);
-      transition: opacity 0.35s ease, width 0.25s ease, height 0.25s ease;
-    }
-
-    #magic-cursor-dot.is-hovering {
-      width: 14px;
-      height: 14px;
-    }
-
-    /* Drag & Drop Video Overlay */
-    #video-drop-overlay {
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    #video-drop-overlay.is-visible {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    /* Portal Cards: Translucent Cosmic Glass, Smooth Spring Pop-Up & 3D Tilt */
-    .portal-card {
-      --mouse-x: 50%;
-      --mouse-y: 50%;
-      --tilt-x: 0deg;
-      --tilt-y: 0deg;
-      --lift-y: 0px;
-      --card-scale: 1;
-      --accent-rgb: 245, 158, 11;
-      --accent-secondary-rgb: 251, 191, 36;
-
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      min-width: 0;
-      border-radius: 1rem;
-      background: linear-gradient(
-        155deg,
-        rgba(18, 22, 38, 0.48) 0%,
-        rgba(10, 13, 24, 0.68) 100%
-      );
-      backdrop-filter: blur(14px) saturate(1.25);
-      -webkit-backdrop-filter: blur(14px) saturate(1.25);
-      border: 1px solid rgba(255, 255, 255, 0.13);
-      box-shadow:
-        0 12px 28px -12px rgba(0, 0, 0, 0.65),
-        inset 0 1px 0 0 rgba(255, 255, 255, 0.16);
-      transform-style: preserve-3d;
-      transform: perspective(1050px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) translate3d(0, var(--lift-y), 0) scale(var(--card-scale));
-      transition:
-        border-color 0.36s cubic-bezier(0.16, 1, 0.3, 1),
-        box-shadow 0.42s cubic-bezier(0.16, 1, 0.3, 1),
-        background 0.36s cubic-bezier(0.16, 1, 0.3, 1),
-        transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
-        opacity 0.35s ease;
-      will-change: transform, box-shadow;
-      text-decoration: none;
-      overflow: hidden;
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    @media (min-width: 640px) {
-      .portal-card {
-        border-radius: 1.15rem;
-      }
-    }
-
-    .card-title-clamp {
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .card-desc-clamp {
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    /* Clean Touch Experience on Phones & Tablets */
-    @media (hover: none), (pointer: coarse) {
-      #cursor-aura,
-      #sparkle-canvas,
-      #magic-cursor-ring,
-      #magic-cursor-dot {
-        display: none !important;
-      }
-
-      .portal-card {
-        transform: none !important;
-        transition:
-          transform 0.14s ease,
-          border-color 0.2s ease,
-          background 0.2s ease;
-      }
-
-      .portal-card:active {
-        transform: scale(0.97) !important;
-        border-color: rgba(var(--accent-rgb), 0.58);
-        background: linear-gradient(
-          155deg,
-          rgba(28, 34, 56, 0.68) 0%,
-          rgba(14, 18, 32, 0.82) 100%
-        );
-      }
-
-      .portal-card:hover .card-glint {
-        animation: none;
-      }
-    }
-
-    /* Refined Smooth Pop-Up State on Hover (Fine Pointer) or Focus */
-    .portal-card:focus-visible,
-    .portal-card.is-highlighted {
-      border-color: rgba(var(--accent-rgb), 0.48);
-      background: linear-gradient(
-        155deg,
-        rgba(24, 30, 50, 0.6) 0%,
-        rgba(12, 16, 28, 0.74) 100%
-      );
-      box-shadow:
-        0 26px 52px -16px rgba(0, 0, 0, 0.78),
-        0 10px 28px -6px rgba(var(--accent-rgb), 0.22),
-        0 0 0 1px rgba(var(--accent-secondary-rgb), 0.2),
-        inset 0 1px 0 0 rgba(255, 255, 255, 0.22);
-      outline: none;
-      z-index: 5;
-    }
-
-    @media (hover: hover) and (pointer: fine) {
-      .portal-card:hover {
-        border-color: rgba(var(--accent-rgb), 0.48);
-        background: linear-gradient(
-          155deg,
-          rgba(24, 30, 50, 0.6) 0%,
-          rgba(12, 16, 28, 0.74) 100%
-        );
-        box-shadow:
-          0 26px 52px -16px rgba(0, 0, 0, 0.78),
-          0 10px 28px -6px rgba(var(--accent-rgb), 0.22),
-          0 0 0 1px rgba(var(--accent-secondary-rgb), 0.2),
-          inset 0 1px 0 0 rgba(255, 255, 255, 0.22);
-        outline: none;
-        z-index: 5;
-      }
-    }
-
-    /* Subtle Mouse-Tracking Radial Spotlight Sheen */
-    .portal-card::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      background: radial-gradient(
-        360px circle at var(--mouse-x) var(--mouse-y),
-        rgba(var(--accent-secondary-rgb), 0.14),
-        rgba(var(--accent-rgb), 0.05) 45%,
-        transparent 75%
-      );
-      opacity: 0;
-      transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1);
-      pointer-events: none;
-      z-index: 1;
-    }
-
-    .portal-card:focus-visible::before,
-    .portal-card.is-highlighted::before {
-      opacity: 1;
-    }
-
-    @media (hover: hover) and (pointer: fine) {
-      .portal-card:hover::before {
-        opacity: 1;
-      }
-    }
-
-    /* Subtle Bottom Rim Glow Inside Card */
-    .portal-card::after {
-      content: '';
-      position: absolute;
-      left: 16%;
-      right: 16%;
-      bottom: -1px;
-      height: 2px;
-      background: linear-gradient(
-        90deg,
-        transparent,
-        rgba(var(--accent-secondary-rgb), 0.58),
-        transparent
-      );
-      opacity: 0;
-      transform: scaleX(0.35);
-      transition:
-        opacity 0.42s cubic-bezier(0.16, 1, 0.3, 1),
-        transform 0.52s cubic-bezier(0.16, 1, 0.3, 1);
-      pointer-events: none;
-      z-index: 2;
-    }
-
-    .portal-card:focus-visible::after,
-    .portal-card.is-highlighted::after {
-      opacity: 1;
-      transform: scaleX(1);
-    }
-
-    @media (hover: hover) and (pointer: fine) {
-      .portal-card:hover::after {
-        opacity: 1;
-        transform: scaleX(1);
-      }
-    }
-
-    /* Gentle Satin Sheen Sweep on Hover */
-    .card-glint {
-      position: absolute;
-      top: -120%;
-      left: -80%;
-      width: 65%;
-      height: 320%;
-      background: linear-gradient(
-        90deg,
-        transparent 0%,
-        rgba(255, 255, 255, 0.055) 50%,
-        transparent 100%
-      );
-      transform: rotate(26deg);
-      pointer-events: none;
-      z-index: 2;
-      opacity: 0;
-    }
-
-    @media (hover: hover) and (pointer: fine) {
-      .portal-card:hover .card-glint {
-        animation: cardGlintSweep 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-      }
-    }
-
-    @keyframes cardGlintSweep {
-      0% {
-        opacity: 0;
-        transform: translateX(0) rotate(26deg);
-      }
-      20% {
-        opacity: 1;
-      }
-      100% {
-        opacity: 0;
-        transform: translateX(340%) rotate(26deg);
-      }
-    }
-
-    /* Highlighted Version 2 (Featured) Portal Card */
-    .portal-card.portal-featured {
-      border-color: rgba(var(--accent-rgb), 0.5);
-      background: linear-gradient(
-        155deg,
-        rgba(28, 32, 58, 0.58) 0%,
-        rgba(12, 16, 30, 0.72) 100%
-      );
-      box-shadow:
-        0 20px 46px -14px rgba(0, 0, 0, 0.72),
-        0 0 28px -6px rgba(var(--accent-rgb), 0.26),
-        0 0 0 1px rgba(var(--accent-secondary-rgb), 0.2),
-        inset 0 1px 0 0 rgba(var(--accent-secondary-rgb), 0.34);
-    }
-
-    .portal-card.portal-featured:focus-visible,
-    .portal-card.portal-featured.is-highlighted {
-      border-color: rgba(var(--accent-secondary-rgb), 0.75);
-      box-shadow:
-        0 28px 56px -14px rgba(0, 0, 0, 0.8),
-        0 12px 34px -4px rgba(var(--accent-rgb), 0.36),
-        0 0 0 1px rgba(var(--accent-secondary-rgb), 0.34),
-        inset 0 1px 0 0 rgba(255, 255, 255, 0.28);
-    }
-
-    @media (hover: hover) and (pointer: fine) {
-      .portal-card.portal-featured:hover {
-        border-color: rgba(var(--accent-secondary-rgb), 0.75);
-        box-shadow:
-          0 28px 56px -14px rgba(0, 0, 0, 0.8),
-          0 12px 34px -4px rgba(var(--accent-rgb), 0.36),
-          0 0 0 1px rgba(var(--accent-secondary-rgb), 0.34),
-          inset 0 1px 0 0 rgba(255, 255, 255, 0.28);
-      }
-    }
-
-    .featured-top-glow {
-      position: absolute;
-      top: 0;
-      left: 12%;
-      right: 12%;
-      height: 2px;
-      border-radius: 9999px;
-      background: linear-gradient(
-        90deg,
-        transparent,
-        rgba(var(--accent-secondary-rgb), 0.92),
-        rgba(var(--accent-rgb), 0.92),
-        transparent
-      );
-      box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.55);
-      pointer-events: none;
-      z-index: 3;
-    }
-
-    .featured-ambient-fill {
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      background: radial-gradient(
-        circle at 86% 12%,
-        rgba(var(--accent-rgb), 0.18) 0%,
-        rgba(var(--accent-secondary-rgb), 0.05) 38%,
-        transparent 72%
-      );
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    /* Card Theme Accents */
-    .card-movies {
-      --accent-rgb: 129, 140, 248;
-      --accent-secondary-rgb: 165, 180, 252;
-    }
-
-    .card-movies-v2 {
-      --accent-rgb: 168, 85, 247;
-      --accent-secondary-rgb: 192, 132, 252;
-    }
-
-    .card-pokemon {
-      --accent-rgb: 56, 189, 248;
-      --accent-secondary-rgb: 52, 211, 153;
-    }
-
-    .card-watchthat {
-      --accent-rgb: 251, 191, 36;
-      --accent-secondary-rgb: 253, 224, 71;
-    }
-
-    .card-watchthattoo {
-      --accent-rgb: 232, 121, 249;
-      --accent-secondary-rgb: 240, 171, 252;
-    }
-
-    .card-wouldplaythat {
-      --accent-rgb: 96, 165, 250;
-      --accent-secondary-rgb: 147, 197, 253;
-    }
-
-    .card-wouldreadthat {
-      --accent-rgb: 250, 204, 21;
-      --accent-secondary-rgb: 254, 240, 138;
-    }
-
-    .card-cinepalette {
-      --accent-rgb: 52, 211, 153;
-      --accent-secondary-rgb: 110, 231, 183;
-    }
-
-    .card-choicegame {
-      --accent-rgb: 251, 113, 133;
-      --accent-secondary-rgb: 253, 164, 175;
-    }
-
-    .card-cricketgame {
-      --accent-rgb: 251, 146, 60;
-      --accent-secondary-rgb: 253, 186, 116;
-    }
-
-    .card-footballcard {
-      --accent-rgb: 34, 211, 238;
-      --accent-secondary-rgb: 103, 232, 249;
-    }
-
-    .card-amongus {
-      --accent-rgb: 248, 113, 113;
-      --accent-secondary-rgb: 252, 165, 165;
-    }
-
-    .card-minigames {
-      --accent-rgb: 163, 230, 53;
-      --accent-secondary-rgb: 190, 242, 100;
-    }
-
-    .card-mapsgame {
-      --accent-rgb: 45, 212, 191;
-      --accent-secondary-rgb: 94, 234, 212;
-    }
-
-    .card-guessasap {
-      --accent-rgb: 245, 158, 11;
-      --accent-secondary-rgb: 251, 191, 36;
-    }
-
-    .card-mechatech {
-      --accent-rgb: 34, 197, 94;
-      --accent-secondary-rgb: 74, 222, 128;
-    }
-
-    .card-zomborie {
-      --accent-rgb: 239, 68, 68;
-      --accent-secondary-rgb: 251, 146, 60;
-    }
-
-    /* Icon & Arrow Transitions on Card Hover */
-    .portal-icon-wrap {
-      transition:
-        transform 0.46s cubic-bezier(0.16, 1, 0.3, 1),
-        box-shadow 0.42s ease,
-        background-color 0.38s ease,
-        border-color 0.38s ease;
-    }
-
-    .portal-card:focus-visible .portal-icon-wrap,
-    .portal-card.is-highlighted .portal-icon-wrap {
-      transform: translateY(-2px) scale(1.06);
-    }
-
-    .portal-arrow {
-      transition:
-        transform 0.42s cubic-bezier(0.16, 1, 0.3, 1),
-        background-color 0.35s ease,
-        color 0.35s ease;
-    }
-
-    .portal-card:focus-visible .portal-arrow,
-    .portal-card.is-highlighted .portal-arrow {
-      transform: translateX(3px);
-    }
-
-    @media (hover: hover) and (pointer: fine) {
-      .portal-card:hover .portal-icon-wrap {
-        transform: translateY(-2px) scale(1.06);
-      }
-      .portal-card:hover .portal-arrow {
-        transform: translateX(3px);
-      }
-    }
-
-    /* Smooth Staggered Entrance Animations */
-    @keyframes fadeSlideUp {
-      from {
-        opacity: 0;
-        transform: translate3d(0, 22px, 0) scale(0.985);
-      }
-      to {
-        opacity: 1;
-        transform: translate3d(0, 0, 0) scale(1);
-      }
-    }
-
-    .animate-hero { animation: fadeSlideUp 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.04s both; }
-    .animate-card-1 { animation: fadeSlideUp 0.82s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both; }
-    .animate-card-2 { animation: fadeSlideUp 0.82s cubic-bezier(0.16, 1, 0.3, 1) 0.13s both; }
-    .animate-card-3 { animation: fadeSlideUp 0.82s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both; }
-    .animate-card-4 { animation: fadeSlideUp 0.82s cubic-bezier(0.16, 1, 0.3, 1) 0.23s both; }
-    .animate-card-5 { animation: fadeSlideUp 0.82s cubic-bezier(0.16, 1, 0.3, 1) 0.28s both; }
-    .animate-card-6 { animation: fadeSlideUp 0.82s cubic-bezier(0.16, 1, 0.3, 1) 0.33s both; }
-    .animate-card-7 { animation: fadeSlideUp 0.82s cubic-bezier(0.16, 1, 0.3, 1) 0.38s both; }
-    .animate-card-8 { animation: fadeSlideUp 0.82s cubic-bezier(0.16, 1, 0.3, 1) 0.43s both; }
-    .animate-card-9 { animation: fadeSlideUp 0.82s cubic-bezier(0.16, 1, 0.3, 1) 0.48s both; }
-    .animate-card-10 { animation: fadeSlideUp 0.82s cubic-bezier(0.16, 1, 0.3, 1) 0.53s both; }
-    .animate-card-11 { animation: fadeSlideUp 0.82s cubic-bezier(0.16, 1, 0.3, 1) 0.58s both; }
-    .animate-card-12 { animation: fadeSlideUp 0.82s cubic-bezier(0.16, 1, 0.3, 1) 0.63s both; }
-    .animate-card-13 { animation: fadeSlideUp 0.82s cubic-bezier(0.16, 1, 0.3, 1) 0.68s both; }
-    .animate-card-14 { animation: fadeSlideUp 0.82s cubic-bezier(0.16, 1, 0.3, 1) 0.73s both; }
-    .animate-card-15 { animation: fadeSlideUp 0.82s cubic-bezier(0.16, 1, 0.3, 1) 0.78s both; }
-    .animate-card-16 { animation: fadeSlideUp 0.82s cubic-bezier(0.16, 1, 0.3, 1) 0.56s both; }
-    .animate-card-17 { animation: fadeSlideUp 0.82s cubic-bezier(0.16, 1, 0.3, 1) 0.6s both; }
-    .animate-footer { animation: fadeSlideUp 0.82s cubic-bezier(0.16, 1, 0.3, 1) 0.64s both; }
-
-    /* Custom Range Slider for Blur Pill (Touch-Friendly Hit Area on Mobile) */
-    input[type='range'].blur-slider {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 72px;
-      height: 32px;
-      padding: 0;
-      background: transparent;
-      outline: none;
-      cursor: pointer;
-    }
-
-    @media (min-width: 640px) {
-      input[type='range'].blur-slider {
-        width: 78px;
-        height: 20px;
-      }
-    }
-
-    input[type='range'].blur-slider::-webkit-slider-runnable-track {
-      height: 4px;
-      border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.22);
-    }
-
-    input[type='range'].blur-slider::-moz-range-track {
-      height: 4px;
-      border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.22);
-    }
-
-    input[type='range'].blur-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 18px;
-      height: 18px;
-      margin-top: -7px;
-      border-radius: 9999px;
-      background: #fde68a;
-      border: 2px solid #0f172a;
-      box-shadow: 0 0 10px rgba(251, 191, 36, 0.7);
-      cursor: pointer;
-      transition: transform 0.2s ease;
-    }
-
-    @media (min-width: 640px) {
-      input[type='range'].blur-slider::-webkit-slider-thumb {
-        width: 14px;
-        height: 14px;
-        margin-top: -5px;
-      }
-    }
-
-    input[type='range'].blur-slider::-webkit-slider-thumb:hover {
-      transform: scale(1.18);
-    }
-
-    input[type='range'].blur-slider::-moz-range-thumb {
-      width: 18px;
-      height: 18px;
-      border-radius: 9999px;
-      background: #fde68a;
-      border: 2px solid #0f172a;
-      box-shadow: 0 0 10px rgba(251, 191, 36, 0.7);
-      cursor: pointer;
-    }
-
-    @media (min-width: 640px) {
-      input[type='range'].blur-slider::-moz-range-thumb {
-        width: 14px;
-        height: 14px;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .animate-hero,
-      .animate-card-1,
-      .animate-card-2,
-      .animate-card-3,
-      .animate-card-4,
-      .animate-card-5,
-      .animate-card-6,
-      .animate-card-7,
-      .animate-card-8,
-      .animate-card-9,
-      .animate-card-10,
-      .animate-card-11,
-      .animate-card-12,
-      .animate-card-13,
-      .animate-card-14,
-      .animate-card-15,
-      .animate-card-16,
-      .animate-card-17,
-      .animate-footer,
-      .bg-media-layer {
-        animation: none;
-      }
-      .portal-card,
-      .portal-icon-wrap,
-      .portal-arrow {
-        transition: none;
-      }
-    }
-  
-/* Mobile scroll fix: keep root viewport as sole vertical scroll container */
-html {
-  overflow-x: clip;
-  overscroll-behavior-y: none;
-}
-body {
-  overflow-x: clip;
-  overflow-y: visible;
-  overscroll-behavior-y: auto;
-}
-</style>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="app.js" defer></script>
 </head>
-<body class="relative min-h-screen flex flex-col justify-between selection:bg-amber-400/30 selection:text-amber-100">
+<body>
+  <a href="#portal-grid" class="skip-link">Skip to portals</a>
+
   <!-- Full-Viewport Blurred Dark-but-Bright Galaxy Video Background -->
   <div class="bg-media-layer" aria-hidden="true">
-    <div class="bg-media-filtered">
+    <div id="bg-media-filtered" class="bg-media-filtered">
       <canvas id="galaxy-fallback-canvas" aria-hidden="true"></canvas>
       <video
         id="bg-video"
@@ -912,14 +32,11 @@ body {
         muted
         loop
         playsinline
-        webkit-playsinline
         disablepictureinpicture
-        preload="auto"
+        preload="metadata"
         poster="galaxy-poster.jpg"
       >
         <source src="galaxy-bg.mp4" type="video/mp4" />
-        <source src="12336972-hd_1920_1028_60fps.mp4" type="video/mp4" />
-        <source src="video_1.mp4" type="video/mp4" />
       </video>
     </div>
   </div>
@@ -928,71 +45,106 @@ body {
   <div class="cosmic-vignette" aria-hidden="true"></div>
   <div class="ambient-edge-wash" aria-hidden="true"></div>
 
-  <!-- Occasional Shooting Stars Overlay (No Static Stars) -->
+  <!-- Occasional Shooting Stars Overlay -->
   <canvas id="shooting-stars-canvas" aria-hidden="true"></canvas>
 
-  <!-- Soft Blurred Ambient Cursor Aura, Dust Trail & Blurred Magic Cursor Circle -->
+  <!-- Soft Blurred Ambient Cursor Aura, Dust Trail & Magic Cursor -->
   <div id="cursor-aura" aria-hidden="true"></div>
   <canvas id="sparkle-canvas" aria-hidden="true"></canvas>
   <div id="magic-cursor-ring" aria-hidden="true"></div>
   <div id="magic-cursor-dot" aria-hidden="true"></div>
 
   <!-- Drag & Drop Video Overlay -->
-  <div
-    id="video-drop-overlay"
-    class="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/75 backdrop-blur-md p-6"
-    aria-hidden="true"
-  >
-    <div class="max-w-md w-full rounded-3xl border-2 border-dashed border-amber-300/60 bg-slate-900/80 p-8 text-center shadow-2xl">
-      <div class="mx-auto mb-4 w-14 h-14 rounded-2xl bg-amber-400/15 border border-amber-300/35 flex items-center justify-center text-amber-300">
-        <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none">
+  <div id="video-drop-overlay" class="video-drop-overlay" aria-hidden="true">
+    <div class="video-drop-card">
+      <div class="video-drop-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
           <rect x="3" y="5" width="13" height="14" rx="2.5" stroke="currentColor" stroke-width="1.7" />
           <path d="M16 9.5L21 6.8V17.2L16 14.5V9.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
         </svg>
       </div>
-      <p class="font-display text-lg font-bold text-white">Drop Your Background Video</p>
-      <p class="mt-1 text-sm text-slate-300">Release an .mp4 or .webm file to play it softly blurred behind CineSpotle</p>
+      <p class="video-drop-title">Drop Your Background Video</p>
+      <p class="video-drop-sub">Release an .mp4, .webm, or .ogg file to play it softly blurred behind CineSpotle</p>
     </div>
   </div>
 
   <!-- Main Centered Hub Content -->
-  <main class="hub-main relative z-10 flex-1 flex flex-col items-center justify-center w-full max-w-7xl mx-auto">
+  <main class="hub-main">
     <!-- Compact Hero Header -->
-    <header class="text-center max-w-2xl w-full mx-auto mb-4 sm:mb-6 animate-hero">
-      <!-- Subtle Live Cosmic Badge -->
-      <div class="inline-flex items-center gap-2 max-w-full px-3 py-1 rounded-full bg-white/[0.07] border border-white/[0.13] backdrop-blur-md text-[11px] font-medium text-amber-100/90 mb-2.5 shadow-sm">
-        <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse shadow-[0_0_10px_rgba(251,191,36,0.95)] shrink-0"></span>
+    <header class="hub-header animate-hero">
+      <div class="cosmic-badge">
+        <span class="cosmic-badge-dot" aria-hidden="true"></span>
         <span id="backdrop-mode-label" class="truncate">Cosmic Galaxy Hub · 17 Destinations</span>
       </div>
 
-      <!-- CineSpotle Wordmark & Custom Spotlight Emblem -->
-      <div class="flex items-center justify-center gap-2.5 sm:gap-3 mb-1.5">
-        <div class="relative flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-amber-300/25 via-indigo-400/20 to-pink-500/20 border border-white/25 shadow-[0_0_28px_rgba(251,191,36,0.28)]">
-          <svg class="w-4 h-4 sm:w-5 sm:h-5 text-amber-300" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <div class="brand-row">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
             <circle cx="14" cy="14" r="10.5" stroke="currentColor" stroke-width="1.75" stroke-opacity="0.9" />
             <circle cx="14" cy="14" r="4.2" fill="currentColor" />
             <path d="M14 2.5V6M14 22V25.5M2.5 14H6M22 14H25.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
             <circle cx="19.5" cy="8.5" r="1.4" fill="#FEF3C7" />
           </svg>
         </div>
-
-        <h1 class="font-display text-2xl sm:text-4xl font-extrabold tracking-tight text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.55)]">
-          Cine<span class="bg-gradient-to-r from-amber-200 via-pink-300 to-indigo-300 bg-clip-text text-transparent">Spotle</span>
-        </h1>
+        <h1 class="brand-title">Cine<span class="brand-accent">Spotle</span></h1>
       </div>
 
-      <!-- Welcoming Tagline -->
-      <p class="text-xs sm:text-sm text-slate-200/85 font-normal leading-snug max-w-md mx-auto drop-shadow-[0_2px_12px_rgba(0,0,0,0.6)]">
+      <p class="brand-tagline">
         Choose your daily challenge, discover your next watch, or jump into a game
       </p>
     </header>
 
+    <!-- Compact Category Filter & Instant Search Toolbar -->
+    <div class="hub-toolbar animate-toolbar" role="region" aria-label="Filter destinations">
+      <div class="filter-pills" role="group" aria-label="Destination categories">
+        <button type="button" class="filter-pill" data-filter="all" aria-pressed="true">
+          All <span class="filter-count">17</span>
+        </button>
+        <button type="button" class="filter-pill" data-filter="featured" aria-pressed="false">
+          Featured <span class="filter-count">3</span>
+        </button>
+        <button type="button" class="filter-pill" data-filter="media" aria-pressed="false">
+          Movies &amp; Media <span class="filter-count">7</span>
+        </button>
+        <button type="button" class="filter-pill" data-filter="games" aria-pressed="false">
+          Games &amp; Arcade <span class="filter-count">6</span>
+        </button>
+        <button type="button" class="filter-pill" data-filter="trivia" aria-pressed="false">
+          Trivia &amp; Brain <span class="filter-count">6</span>
+        </button>
+      </div>
+
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <circle cx="9" cy="9" r="5.8" stroke="currentColor" stroke-width="1.7" />
+          <path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+        </svg>
+        <label for="portal-search" class="sr-only">Search destinations</label>
+        <input
+          id="portal-search"
+          type="search"
+          class="search-input"
+          placeholder="Find a portal..."
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <kbd id="portal-search-shortcut" class="search-shortcut" aria-hidden="true">/</kbd>
+        <button
+          id="portal-search-clear"
+          type="button"
+          class="search-clear is-hidden"
+          aria-label="Clear search"
+        >
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M4.5 4.5L11.5 11.5M11.5 4.5L4.5 11.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+      <span id="filter-status-live" class="sr-only" aria-live="polite"></span>
+    </div>
+
     <!-- 17 Compact & Mobile-Friendly Portal Tiles Grid -->
-    <section
-      id="portal-grid"
-      aria-label="Game & Discovery Portals"
-      class="w-full grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2.5 sm:gap-3.5"
-    >
+    <section id="portal-grid" aria-label="Game and Discovery Portals" class="portal-grid">
       <!-- Portal 1: Movies, TV Series and Anime (v1) -->
       <a
         id="portal-1"
@@ -1001,43 +153,35 @@ body {
         rel="noopener noreferrer"
         data-index="1"
         data-name="Movies, TV Series and Anime"
+        data-categories="media trivia"
+        data-keywords="movies tv anime films shows clues frames audio guess v1"
         data-aura="rgba(129, 140, 248, 0.26)"
         data-edge="rgba(129, 140, 248, 0.16)"
         data-note="523.25"
-        class="portal-card card-movies group p-3 sm:p-3.5 min-h-[114px] sm:min-h-[126px] animate-card-1"
+        class="portal-card card-movies animate-card-1"
       >
         <span class="card-glint" aria-hidden="true"></span>
-        <div class="relative z-10 flex items-center justify-between gap-2">
-          <div class="portal-icon-wrap w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-indigo-400/15 border border-indigo-300/35 flex items-center justify-center text-indigo-300 shadow-[0_6px_18px_rgba(129,140,248,0.26)] shrink-0">
-            <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <div class="portal-card-top">
+          <div class="portal-icon-wrap" aria-hidden="true">
+            <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
               <rect x="3.5" y="5.5" width="21" height="17" rx="3.5" stroke="currentColor" stroke-width="1.8" />
               <path d="M8.5 5.5V22.5M19.5 5.5V22.5M3.5 10.5H8.5M3.5 17.5H8.5M19.5 10.5H24.5M19.5 17.5H24.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
               <path d="M12.3 11.2L17.2 14L12.3 16.8V11.2Z" fill="currentColor" />
             </svg>
           </div>
-          <div class="flex items-center gap-1.5">
-            <span class="inline-flex items-center px-1.5 py-0.5 rounded-full bg-white/[0.06] border border-white/[0.12] text-[9px] font-semibold tracking-wider uppercase text-slate-300">
-              V1
-            </span>
-            <span
-              title="Press key 1 to launch"
-              class="hidden sm:inline-flex items-center justify-center w-5 h-5 rounded-md bg-white/[0.08] border border-white/[0.14] text-[10px] font-semibold text-slate-200 group-hover:border-indigo-300/55 group-hover:text-indigo-200 transition-colors"
-            >
-              1
-            </span>
-            <span class="portal-arrow inline-flex items-center justify-center w-6 h-6 rounded-full bg-indigo-400/20 text-indigo-200 group-hover:bg-indigo-400 group-hover:text-slate-950 shrink-0">
-              <svg class="w-3 h-3" viewBox="0 0 16 16" fill="none">
+          <div class="portal-card-meta">
+            <span class="portal-badge">V1</span>
+            <span class="portal-key" title="Press key 1 to launch" aria-hidden="true">1</span>
+            <span class="portal-arrow" aria-hidden="true">
+              <svg viewBox="0 0 16 16" fill="none">
                 <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
             </span>
           </div>
         </div>
-
-        <div class="relative z-10 mt-2.5">
-          <h2 class="font-display text-[13px] sm:text-[15px] font-bold text-white leading-snug tracking-tight card-title-clamp group-hover:text-indigo-100 transition-colors">
-            Movies, TV &amp; Anime
-          </h2>
-          <p class="mt-1 text-[11px] sm:text-xs text-slate-200/80 leading-snug card-desc-clamp">
+        <div class="portal-card-body">
+          <h2 class="portal-card-title">Movies, TV &amp; Anime</h2>
+          <p class="portal-card-desc">
             Original version — guess films, shows &amp; anime from clues, frames &amp; audio
           </p>
         </div>
@@ -1051,46 +195,38 @@ body {
         rel="noopener noreferrer"
         data-index="2"
         data-name="Movies, TV Series and Anime v2"
+        data-categories="featured media"
+        data-keywords="movies tv anime series guessing v2 cinemovies featured"
         data-aura="rgba(168, 85, 247, 0.28)"
         data-edge="rgba(168, 85, 247, 0.18)"
         data-note="587.33"
-        class="portal-card portal-featured card-movies-v2 group p-3 sm:p-3.5 min-h-[114px] sm:min-h-[126px] animate-card-2"
+        class="portal-card portal-featured card-movies-v2 animate-card-2"
       >
         <span class="featured-top-glow" aria-hidden="true"></span>
         <span class="featured-ambient-fill" aria-hidden="true"></span>
         <span class="card-glint" aria-hidden="true"></span>
-        <div class="relative z-10 flex items-center justify-between gap-2">
-          <div class="portal-icon-wrap w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-purple-400/20 border border-purple-300/50 flex items-center justify-center text-purple-200 shadow-[0_6px_18px_rgba(168,85,247,0.34)] shrink-0">
-            <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <div class="portal-card-top">
+          <div class="portal-icon-wrap" aria-hidden="true">
+            <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
               <rect x="3.5" y="6.5" width="19.5" height="16" rx="3.5" stroke="currentColor" stroke-width="1.8" />
               <path d="M8 6.5V22.5M18.5 6.5V22.5M3.5 11.5H8M3.5 17.5H8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
               <path d="M11.6 11.8L16.2 14.5L11.6 17.2V11.8Z" fill="currentColor" />
               <path d="M22.5 3.2L23.3 5.2L25.3 6L23.3 6.8L22.5 8.8L21.7 6.8L19.7 6L21.7 5.2L22.5 3.2Z" fill="#FDE68A" />
             </svg>
           </div>
-          <div class="flex items-center gap-1.5">
-            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-purple-400/20 border border-purple-300/45 text-[9px] font-bold tracking-wider uppercase text-purple-100">
-              V2
-            </span>
-            <span
-              title="Press key 2 to launch"
-              class="hidden sm:inline-flex items-center justify-center w-5 h-5 rounded-md bg-purple-400/15 border border-purple-300/35 text-[10px] font-semibold text-purple-100 group-hover:border-purple-300/70 group-hover:text-white transition-colors"
-            >
-              2
-            </span>
-            <span class="portal-arrow inline-flex items-center justify-center w-6 h-6 rounded-full bg-purple-400/25 text-purple-100 group-hover:bg-purple-400 group-hover:text-slate-950 shrink-0">
-              <svg class="w-3 h-3" viewBox="0 0 16 16" fill="none">
+          <div class="portal-card-meta">
+            <span class="portal-badge portal-badge-featured">V2</span>
+            <span class="portal-key" title="Press key 2 to launch" aria-hidden="true">2</span>
+            <span class="portal-arrow" aria-hidden="true">
+              <svg viewBox="0 0 16 16" fill="none">
                 <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
             </span>
           </div>
         </div>
-
-        <div class="relative z-10 mt-2.5">
-          <h2 class="font-display text-[13px] sm:text-[15px] font-bold text-white leading-snug tracking-tight card-title-clamp group-hover:text-purple-100 transition-colors">
-            Movies, TV &amp; Anime v2
-          </h2>
-          <p class="mt-1 text-[11px] sm:text-xs text-purple-100/80 leading-snug card-desc-clamp">
+        <div class="portal-card-body">
+          <h2 class="portal-card-title">Movies, TV &amp; Anime v2</h2>
+          <p class="portal-card-desc">
             Upgraded v2 — refined movie, series &amp; anime guessing experience
           </p>
         </div>
@@ -1104,41 +240,35 @@ body {
         rel="noopener noreferrer"
         data-index="3"
         data-name="Pokemon"
+        data-categories="trivia"
+        data-keywords="pokemon pokedex stats types region silhouette clues deduce"
         data-aura="rgba(56, 189, 248, 0.26)"
         data-edge="rgba(56, 189, 248, 0.16)"
         data-note="659.25"
-        class="portal-card card-pokemon group p-3 sm:p-3.5 min-h-[114px] sm:min-h-[126px] animate-card-3"
+        class="portal-card card-pokemon animate-card-3"
       >
         <span class="card-glint" aria-hidden="true"></span>
-        <div class="relative z-10 flex items-center justify-between gap-2">
-          <div class="portal-icon-wrap w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-sky-400/15 border border-sky-300/35 flex items-center justify-center text-sky-300 shadow-[0_6px_18px_rgba(56,189,248,0.26)] shrink-0">
-            <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <div class="portal-card-top">
+          <div class="portal-icon-wrap" aria-hidden="true">
+            <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
               <circle cx="14" cy="14" r="10" stroke="currentColor" stroke-width="1.8" />
               <path d="M4.2 14H10.5M17.5 14H23.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
               <circle cx="14" cy="14" r="3.4" stroke="currentColor" stroke-width="1.8" />
               <circle cx="14" cy="14" r="1.3" fill="currentColor" />
             </svg>
           </div>
-          <div class="flex items-center gap-1.5">
-            <span
-              title="Press key 3 to launch"
-              class="hidden sm:inline-flex items-center justify-center w-5 h-5 rounded-md bg-white/[0.08] border border-white/[0.14] text-[10px] font-semibold text-slate-200 group-hover:border-sky-300/55 group-hover:text-sky-200 transition-colors"
-            >
-              3
-            </span>
-            <span class="portal-arrow inline-flex items-center justify-center w-6 h-6 rounded-full bg-sky-400/20 text-sky-200 group-hover:bg-sky-400 group-hover:text-slate-950 shrink-0">
-              <svg class="w-3 h-3" viewBox="0 0 16 16" fill="none">
+          <div class="portal-card-meta">
+            <span class="portal-key" title="Press key 3 to launch" aria-hidden="true">3</span>
+            <span class="portal-arrow" aria-hidden="true">
+              <svg viewBox="0 0 16 16" fill="none">
                 <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
             </span>
           </div>
         </div>
-
-        <div class="relative z-10 mt-2.5">
-          <h2 class="font-display text-[13px] sm:text-[15px] font-bold text-white leading-snug tracking-tight card-title-clamp group-hover:text-sky-100 transition-colors">
-            Pokemon
-          </h2>
-          <p class="mt-1 text-[11px] sm:text-xs text-slate-200/80 leading-snug card-desc-clamp">
+        <div class="portal-card-body">
+          <h2 class="portal-card-title">Pokemon</h2>
+          <p class="portal-card-desc">
             Deduce Pok&eacute;mon by stats, types, region &amp; silhouette clues
           </p>
         </div>
@@ -1152,15 +282,17 @@ body {
         rel="noopener noreferrer"
         data-index="4"
         data-name="Would Watch That"
+        data-categories="media"
+        data-keywords="watchthat movies tv shows discover watchlist v1"
         data-aura="rgba(251, 191, 36, 0.28)"
         data-edge="rgba(251, 191, 36, 0.16)"
         data-note="783.99"
-        class="portal-card card-watchthat group p-3 sm:p-3.5 min-h-[114px] sm:min-h-[126px] animate-card-4"
+        class="portal-card card-watchthat animate-card-4"
       >
         <span class="card-glint" aria-hidden="true"></span>
-        <div class="relative z-10 flex items-center justify-between gap-2">
-          <div class="portal-icon-wrap w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-400/15 border border-amber-300/35 flex items-center justify-center text-amber-300 shadow-[0_6px_18px_rgba(251,191,36,0.26)] shrink-0">
-            <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <div class="portal-card-top">
+          <div class="portal-icon-wrap" aria-hidden="true">
+            <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path
                 d="M6.5 5.5H21.5C22.6 5.5 23.5 6.4 23.5 7.5V23.2L14 18.4L4.5 23.2V7.5C4.5 6.4 5.4 5.5 6.5 5.5Z"
                 stroke="currentColor"
@@ -1173,29 +305,19 @@ body {
               />
             </svg>
           </div>
-          <div class="flex items-center gap-1.5">
-            <span class="inline-flex items-center px-1.5 py-0.5 rounded-full bg-white/[0.06] border border-white/[0.12] text-[9px] font-semibold tracking-wider uppercase text-slate-300">
-              V1
-            </span>
-            <span
-              title="Press key 4 to launch"
-              class="hidden sm:inline-flex items-center justify-center w-5 h-5 rounded-md bg-white/[0.08] border border-white/[0.14] text-[10px] font-semibold text-slate-200 group-hover:border-amber-300/55 group-hover:text-amber-200 transition-colors"
-            >
-              4
-            </span>
-            <span class="portal-arrow inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-400/20 text-amber-200 group-hover:bg-amber-400 group-hover:text-slate-950 shrink-0">
-              <svg class="w-3 h-3" viewBox="0 0 16 16" fill="none">
+          <div class="portal-card-meta">
+            <span class="portal-badge">V1</span>
+            <span class="portal-key" title="Press key 4 to launch" aria-hidden="true">4</span>
+            <span class="portal-arrow" aria-hidden="true">
+              <svg viewBox="0 0 16 16" fill="none">
                 <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
             </span>
           </div>
         </div>
-
-        <div class="relative z-10 mt-2.5">
-          <h2 class="font-display text-[13px] sm:text-[15px] font-bold text-white leading-snug tracking-tight card-title-clamp group-hover:text-amber-100 transition-colors">
-            Would Watch That
-          </h2>
-          <p class="mt-1 text-[11px] sm:text-xs text-slate-200/80 leading-snug card-desc-clamp">
+        <div class="portal-card-body">
+          <h2 class="portal-card-title">Would Watch That</h2>
+          <p class="portal-card-desc">
             Original version — discover movies &amp; TV shows and build your watchlist
           </p>
         </div>
@@ -1209,17 +331,19 @@ body {
         rel="noopener noreferrer"
         data-index="5"
         data-name="Would Watch That Too"
+        data-categories="featured media"
+        data-keywords="would watch that too curated picks hidden gems watchlist v2 featured"
         data-aura="rgba(232, 121, 249, 0.28)"
         data-edge="rgba(232, 121, 249, 0.18)"
         data-note="880.00"
-        class="portal-card portal-featured card-watchthattoo group p-3 sm:p-3.5 min-h-[114px] sm:min-h-[126px] animate-card-5"
+        class="portal-card portal-featured card-watchthattoo animate-card-5"
       >
         <span class="featured-top-glow" aria-hidden="true"></span>
         <span class="featured-ambient-fill" aria-hidden="true"></span>
         <span class="card-glint" aria-hidden="true"></span>
-        <div class="relative z-10 flex items-center justify-between gap-2">
-          <div class="portal-icon-wrap w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-fuchsia-400/20 border border-fuchsia-300/50 flex items-center justify-center text-fuchsia-200 shadow-[0_6px_18px_rgba(232,121,249,0.34)] shrink-0">
-            <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <div class="portal-card-top">
+          <div class="portal-icon-wrap" aria-hidden="true">
+            <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path
                 d="M5 7.5C5 6.4 5.9 5.5 7 5.5H17.5C18.6 5.5 19.5 6.4 19.5 7.5V22.5L12.25 18.2L5 22.5V7.5Z"
                 stroke="currentColor"
@@ -1241,29 +365,19 @@ body {
               />
             </svg>
           </div>
-          <div class="flex items-center gap-1.5">
-            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-fuchsia-400/20 border border-fuchsia-300/45 text-[9px] font-bold tracking-wider uppercase text-fuchsia-100">
-              V2
-            </span>
-            <span
-              title="Press key 5 to launch"
-              class="hidden sm:inline-flex items-center justify-center w-5 h-5 rounded-md bg-fuchsia-400/15 border border-fuchsia-300/35 text-[10px] font-semibold text-fuchsia-100 group-hover:border-fuchsia-300/70 group-hover:text-white transition-colors"
-            >
-              5
-            </span>
-            <span class="portal-arrow inline-flex items-center justify-center w-6 h-6 rounded-full bg-fuchsia-400/25 text-fuchsia-100 group-hover:bg-fuchsia-400 group-hover:text-slate-950 shrink-0">
-              <svg class="w-3 h-3" viewBox="0 0 16 16" fill="none">
+          <div class="portal-card-meta">
+            <span class="portal-badge portal-badge-featured">V2</span>
+            <span class="portal-key" title="Press key 5 to launch" aria-hidden="true">5</span>
+            <span class="portal-arrow" aria-hidden="true">
+              <svg viewBox="0 0 16 16" fill="none">
                 <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
             </span>
           </div>
         </div>
-
-        <div class="relative z-10 mt-2.5">
-          <h2 class="font-display text-[13px] sm:text-[15px] font-bold text-white leading-snug tracking-tight card-title-clamp group-hover:text-fuchsia-100 transition-colors">
-            Would Watch That Too
-          </h2>
-          <p class="mt-1 text-[11px] sm:text-xs text-fuchsia-100/80 leading-snug card-desc-clamp">
+        <div class="portal-card-body">
+          <h2 class="portal-card-title">Would Watch That Too</h2>
+          <p class="portal-card-desc">
             Upgraded v2 — curated picks, hidden gems &amp; fresh watchlist favorites
           </p>
         </div>
@@ -1277,15 +391,17 @@ body {
         rel="noopener noreferrer"
         data-index="6"
         data-name="Would Play That"
+        data-categories="media"
+        data-keywords="video games curated vibe difficulty deals backlog discovery"
         data-aura="rgba(96, 165, 250, 0.28)"
         data-edge="rgba(96, 165, 250, 0.18)"
         data-note="587.33"
-        class="portal-card card-wouldplaythat group p-3 sm:p-3.5 min-h-[114px] sm:min-h-[126px] animate-card-6"
+        class="portal-card card-wouldplaythat animate-card-6"
       >
         <span class="card-glint" aria-hidden="true"></span>
-        <div class="relative z-10 flex items-center justify-between gap-2">
-          <div class="portal-icon-wrap w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-blue-400/15 border border-blue-300/40 flex items-center justify-center text-blue-300 shadow-[0_6px_18px_rgba(96,165,250,0.28)] shrink-0">
-            <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <div class="portal-card-top">
+          <div class="portal-icon-wrap" aria-hidden="true">
+            <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path
                 d="M7.8 9H20.2C22.2 9 23.8 10.6 23.6 12.6L23 18.2C22.8 20.1 21.2 21.5 19.3 21.5C18.1 21.5 17 20.9 16.3 19.9L15.4 18.5H12.6L11.7 19.9C11 20.9 9.9 21.5 8.7 21.5C6.8 21.5 5.2 20.1 5 18.2L4.4 12.6C4.2 10.6 5.8 9 7.8 9Z"
                 stroke="currentColor"
@@ -1297,26 +413,18 @@ body {
               <circle cx="19.9" cy="15.1" r="1.15" fill="currentColor" />
             </svg>
           </div>
-          <div class="flex items-center gap-1.5">
-            <span
-              title="Press key 6 to launch"
-              class="hidden sm:inline-flex items-center justify-center w-5 h-5 rounded-md bg-white/[0.08] border border-white/[0.14] text-[10px] font-semibold text-slate-200 group-hover:border-blue-300/55 group-hover:text-blue-200 transition-colors"
-            >
-              6
-            </span>
-            <span class="portal-arrow inline-flex items-center justify-center w-6 h-6 rounded-full bg-blue-400/20 text-blue-200 group-hover:bg-blue-400 group-hover:text-slate-950 shrink-0">
-              <svg class="w-3 h-3" viewBox="0 0 16 16" fill="none">
+          <div class="portal-card-meta">
+            <span class="portal-key" title="Press key 6 to launch" aria-hidden="true">6</span>
+            <span class="portal-arrow" aria-hidden="true">
+              <svg viewBox="0 0 16 16" fill="none">
                 <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
             </span>
           </div>
         </div>
-
-        <div class="relative z-10 mt-2.5">
-          <h2 class="font-display text-[13px] sm:text-[15px] font-bold text-white leading-snug tracking-tight card-title-clamp group-hover:text-blue-100 transition-colors">
-            Would Play That
-          </h2>
-          <p class="mt-1 text-[11px] sm:text-xs text-slate-200/80 leading-snug card-desc-clamp">
+        <div class="portal-card-body">
+          <h2 class="portal-card-title">Would Play That</h2>
+          <p class="portal-card-desc">
             Curated video games — filter by vibe, difficulty, live deals &amp; backlog
           </p>
         </div>
@@ -1330,15 +438,17 @@ body {
         rel="noopener noreferrer"
         data-index="7"
         data-name="Would Read That"
+        data-categories="media"
+        data-keywords="books reading literature prizes curated list discovery"
         data-aura="rgba(250, 204, 21, 0.28)"
         data-edge="rgba(250, 204, 21, 0.18)"
         data-note="659.25"
-        class="portal-card card-wouldreadthat group p-3 sm:p-3.5 min-h-[114px] sm:min-h-[126px] animate-card-7"
+        class="portal-card card-wouldreadthat animate-card-7"
       >
         <span class="card-glint" aria-hidden="true"></span>
-        <div class="relative z-10 flex items-center justify-between gap-2">
-          <div class="portal-icon-wrap w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-yellow-400/15 border border-yellow-300/40 flex items-center justify-center text-yellow-300 shadow-[0_6px_18px_rgba(250,204,21,0.28)] shrink-0">
-            <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <div class="portal-card-top">
+          <div class="portal-icon-wrap" aria-hidden="true">
+            <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path
                 d="M14 8.2C12.2 6.6 9.6 5.8 6.5 5.8C5.4 5.8 4.5 6.7 4.5 7.8V19.6C4.5 20.5 5.2 21.2 6.1 21.2C9.2 21.2 11.9 21.9 14 23.4C16.1 21.9 18.8 21.2 21.9 21.2C22.8 21.2 23.5 20.5 23.5 19.6V7.8C23.5 6.7 22.6 5.8 21.5 5.8C18.4 5.8 15.8 6.6 14 8.2Z"
                 stroke="currentColor"
@@ -1349,26 +459,18 @@ body {
               <path d="M17.5 10.6H20.4M17.5 13.8H20.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
             </svg>
           </div>
-          <div class="flex items-center gap-1.5">
-            <span
-              title="Press key 7 to launch"
-              class="hidden sm:inline-flex items-center justify-center w-5 h-5 rounded-md bg-white/[0.08] border border-white/[0.14] text-[10px] font-semibold text-slate-200 group-hover:border-yellow-300/55 group-hover:text-yellow-200 transition-colors"
-            >
-              7
-            </span>
-            <span class="portal-arrow inline-flex items-center justify-center w-6 h-6 rounded-full bg-yellow-400/20 text-yellow-200 group-hover:bg-yellow-400 group-hover:text-slate-950 shrink-0">
-              <svg class="w-3 h-3" viewBox="0 0 16 16" fill="none">
+          <div class="portal-card-meta">
+            <span class="portal-key" title="Press key 7 to launch" aria-hidden="true">7</span>
+            <span class="portal-arrow" aria-hidden="true">
+              <svg viewBox="0 0 16 16" fill="none">
                 <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
             </span>
           </div>
         </div>
-
-        <div class="relative z-10 mt-2.5">
-          <h2 class="font-display text-[13px] sm:text-[15px] font-bold text-white leading-snug tracking-tight card-title-clamp group-hover:text-yellow-100 transition-colors">
-            Would Read That
-          </h2>
-          <p class="mt-1 text-[11px] sm:text-xs text-slate-200/80 leading-snug card-desc-clamp">
+        <div class="portal-card-body">
+          <h2 class="portal-card-title">Would Read That</h2>
+          <p class="portal-card-desc">
             Discover curated books, literary prizes &amp; timeless reads for your list
           </p>
         </div>
@@ -1382,15 +484,17 @@ body {
         rel="noopener noreferrer"
         data-index="8"
         data-name="CinePalette"
+        data-categories="media"
+        data-keywords="cinepalette cinema color palettes movies aesthetics visual"
         data-aura="rgba(52, 211, 153, 0.26)"
         data-edge="rgba(52, 211, 153, 0.16)"
         data-note="523.25"
-        class="portal-card card-cinepalette group p-3 sm:p-3.5 min-h-[114px] sm:min-h-[126px] animate-card-8"
+        class="portal-card card-cinepalette animate-card-8"
       >
         <span class="card-glint" aria-hidden="true"></span>
-        <div class="relative z-10 flex items-center justify-between gap-2">
-          <div class="portal-icon-wrap w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-400/15 border border-emerald-300/35 flex items-center justify-center text-emerald-300 shadow-[0_6px_18px_rgba(52,211,153,0.26)] shrink-0">
-            <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <div class="portal-card-top">
+          <div class="portal-icon-wrap" aria-hidden="true">
+            <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path
                 d="M14 4C8.48 4 4 8.28 4 13.56C4 18.84 8.48 23.12 14 23.12C15.1 23.12 16 22.22 16 21.12C16 20.61 15.8 20.14 15.48 19.79C15.17 19.44 14.98 18.98 14.98 18.48C14.98 17.38 15.88 16.48 16.98 16.48H19.2C21.85 16.48 24 14.33 24 11.68C24 7.44 19.52 4 14 4Z"
                 stroke="currentColor"
@@ -1403,26 +507,18 @@ body {
               <circle cx="19.6" cy="12" r="1.4" fill="currentColor" />
             </svg>
           </div>
-          <div class="flex items-center gap-1.5">
-            <span
-              title="Press key 8 to launch"
-              class="hidden sm:inline-flex items-center justify-center w-5 h-5 rounded-md bg-white/[0.08] border border-white/[0.14] text-[10px] font-semibold text-slate-200 group-hover:border-emerald-300/55 group-hover:text-emerald-200 transition-colors"
-            >
-              8
-            </span>
-            <span class="portal-arrow inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-400/20 text-emerald-200 group-hover:bg-emerald-400 group-hover:text-slate-950 shrink-0">
-              <svg class="w-3 h-3" viewBox="0 0 16 16" fill="none">
+          <div class="portal-card-meta">
+            <span class="portal-key" title="Press key 8 to launch" aria-hidden="true">8</span>
+            <span class="portal-arrow" aria-hidden="true">
+              <svg viewBox="0 0 16 16" fill="none">
                 <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
             </span>
           </div>
         </div>
-
-        <div class="relative z-10 mt-2.5">
-          <h2 class="font-display text-[13px] sm:text-[15px] font-bold text-white leading-snug tracking-tight card-title-clamp group-hover:text-emerald-100 transition-colors">
-            CinePalette
-          </h2>
-          <p class="mt-1 text-[11px] sm:text-xs text-slate-200/80 leading-snug card-desc-clamp">
+        <div class="portal-card-body">
+          <h2 class="portal-card-title">CinePalette</h2>
+          <p class="portal-card-desc">
             Identify movies &amp; explore cinema through iconic color palettes
           </p>
         </div>
@@ -1436,40 +532,34 @@ body {
         rel="noopener noreferrer"
         data-index="9"
         data-name="Choice Game"
+        data-categories="games"
+        data-keywords="choice matchups dilemmas instincts pick would you rather"
         data-aura="rgba(251, 113, 133, 0.26)"
         data-edge="rgba(251, 113, 133, 0.16)"
         data-note="587.33"
-        class="portal-card card-choicegame group p-3 sm:p-3.5 min-h-[114px] sm:min-h-[126px] animate-card-9"
+        class="portal-card card-choicegame animate-card-9"
       >
         <span class="card-glint" aria-hidden="true"></span>
-        <div class="relative z-10 flex items-center justify-between gap-2">
-          <div class="portal-icon-wrap w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-rose-400/15 border border-rose-300/35 flex items-center justify-center text-rose-300 shadow-[0_6px_18px_rgba(251,113,133,0.26)] shrink-0">
-            <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <div class="portal-card-top">
+          <div class="portal-icon-wrap" aria-hidden="true">
+            <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M14 23V14.5M14 14.5L6.5 7M14 14.5L21.5 7" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" />
               <path d="M6.5 11.5V7H11" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" />
               <path d="M21.5 11.5V7H17" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           </div>
-          <div class="flex items-center gap-1.5">
-            <span
-              title="Press key 9 to launch"
-              class="hidden sm:inline-flex items-center justify-center w-5 h-5 rounded-md bg-white/[0.08] border border-white/[0.14] text-[10px] font-semibold text-slate-200 group-hover:border-rose-300/55 group-hover:text-rose-200 transition-colors"
-            >
-              9
-            </span>
-            <span class="portal-arrow inline-flex items-center justify-center w-6 h-6 rounded-full bg-rose-400/20 text-rose-200 group-hover:bg-rose-400 group-hover:text-slate-950 shrink-0">
-              <svg class="w-3 h-3" viewBox="0 0 16 16" fill="none">
+          <div class="portal-card-meta">
+            <span class="portal-key" title="Press key 9 to launch" aria-hidden="true">9</span>
+            <span class="portal-arrow" aria-hidden="true">
+              <svg viewBox="0 0 16 16" fill="none">
                 <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
             </span>
           </div>
         </div>
-
-        <div class="relative z-10 mt-2.5">
-          <h2 class="font-display text-[13px] sm:text-[15px] font-bold text-white leading-snug tracking-tight card-title-clamp group-hover:text-rose-100 transition-colors">
-            Choice Game
-          </h2>
-          <p class="mt-1 text-[11px] sm:text-xs text-slate-200/80 leading-snug card-desc-clamp">
+        <div class="portal-card-body">
+          <h2 class="portal-card-title">Choice Game</h2>
+          <p class="portal-card-desc">
             Pick between tough matchups, weigh dilemmas &amp; trust your instincts
           </p>
         </div>
@@ -1483,15 +573,17 @@ body {
         rel="noopener noreferrer"
         data-index="10"
         data-name="Cricket Game"
+        data-categories="trivia"
+        data-keywords="cricket sports players stats knowledge guess"
         data-aura="rgba(251, 146, 60, 0.26)"
         data-edge="rgba(251, 146, 60, 0.16)"
         data-note="659.25"
-        class="portal-card card-cricketgame group p-3 sm:p-3.5 min-h-[114px] sm:min-h-[126px] animate-card-10"
+        class="portal-card card-cricketgame animate-card-10"
       >
         <span class="card-glint" aria-hidden="true"></span>
-        <div class="relative z-10 flex items-center justify-between gap-2">
-          <div class="portal-icon-wrap w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-orange-400/15 border border-orange-300/35 flex items-center justify-center text-orange-300 shadow-[0_6px_18px_rgba(251,146,60,0.26)] shrink-0">
-            <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <div class="portal-card-top">
+          <div class="portal-icon-wrap" aria-hidden="true">
+            <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path
                 d="M17.8 4.8L23.2 10.2L12.6 20.8C11.9 21.5 10.8 21.5 10.1 20.8L7.2 17.9C6.5 17.2 6.5 16.1 7.2 15.4L17.8 4.8Z"
                 stroke="currentColor"
@@ -1502,26 +594,18 @@ body {
               <circle cx="20.8" cy="20.5" r="2.7" stroke="currentColor" stroke-width="1.65" />
             </svg>
           </div>
-          <div class="flex items-center gap-1.5">
-            <span
-              title="Press key 0 to launch"
-              class="hidden sm:inline-flex items-center justify-center w-5 h-5 rounded-md bg-white/[0.08] border border-white/[0.14] text-[10px] font-semibold text-slate-200 group-hover:border-orange-300/55 group-hover:text-orange-200 transition-colors"
-            >
-              0
-            </span>
-            <span class="portal-arrow inline-flex items-center justify-center w-6 h-6 rounded-full bg-orange-400/20 text-orange-200 group-hover:bg-orange-400 group-hover:text-slate-950 shrink-0">
-              <svg class="w-3 h-3" viewBox="0 0 16 16" fill="none">
+          <div class="portal-card-meta">
+            <span class="portal-key" title="Press key 0 to launch" aria-hidden="true">0</span>
+            <span class="portal-arrow" aria-hidden="true">
+              <svg viewBox="0 0 16 16" fill="none">
                 <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
             </span>
           </div>
         </div>
-
-        <div class="relative z-10 mt-2.5">
-          <h2 class="font-display text-[13px] sm:text-[15px] font-bold text-white leading-snug tracking-tight card-title-clamp group-hover:text-orange-100 transition-colors">
-            Cricket Game
-          </h2>
-          <p class="mt-1 text-[11px] sm:text-xs text-slate-200/80 leading-snug card-desc-clamp">
+        <div class="portal-card-body">
+          <h2 class="portal-card-title">Cricket Game</h2>
+          <p class="portal-card-desc">
             Test your cricket knowledge, guess iconic players &amp; chase stats
           </p>
         </div>
@@ -1535,15 +619,17 @@ body {
         rel="noopener noreferrer"
         data-index="11"
         data-name="Football Card"
+        data-categories="trivia"
+        data-keywords="football soccer player cards ratings clubs career stats sports"
         data-aura="rgba(34, 211, 238, 0.26)"
         data-edge="rgba(34, 211, 238, 0.16)"
         data-note="783.99"
-        class="portal-card card-footballcard group p-3 sm:p-3.5 min-h-[114px] sm:min-h-[126px] animate-card-11"
+        class="portal-card card-footballcard animate-card-11"
       >
         <span class="card-glint" aria-hidden="true"></span>
-        <div class="relative z-10 flex items-center justify-between gap-2">
-          <div class="portal-icon-wrap w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-cyan-400/15 border border-cyan-300/35 flex items-center justify-center text-cyan-300 shadow-[0_6px_18px_rgba(34,211,238,0.26)] shrink-0">
-            <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <div class="portal-card-top">
+          <div class="portal-icon-wrap" aria-hidden="true">
+            <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path
                 d="M14 4L22 6.8V14.2C22 19.1 18.6 22.5 14 24.2C9.4 22.5 6 19.1 6 14.2V6.8L14 4Z"
                 stroke="currentColor"
@@ -1554,26 +640,18 @@ body {
               <path d="M14 9.7V11.6M17.6 12.4L15.9 13M16.2 16.5L15.1 15M11.8 16.5L12.9 15M10.4 12.4L12.1 13" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
             </svg>
           </div>
-          <div class="flex items-center gap-1.5">
-            <span
-              title="Press key - to launch"
-              class="hidden sm:inline-flex items-center justify-center w-5 h-5 rounded-md bg-white/[0.08] border border-white/[0.14] text-[10px] font-semibold text-slate-200 group-hover:border-cyan-300/55 group-hover:text-cyan-200 transition-colors"
-            >
-              -
-            </span>
-            <span class="portal-arrow inline-flex items-center justify-center w-6 h-6 rounded-full bg-cyan-400/20 text-cyan-200 group-hover:bg-cyan-400 group-hover:text-slate-950 shrink-0">
-              <svg class="w-3 h-3" viewBox="0 0 16 16" fill="none">
+          <div class="portal-card-meta">
+            <span class="portal-key" title="Press key - to launch" aria-hidden="true">-</span>
+            <span class="portal-arrow" aria-hidden="true">
+              <svg viewBox="0 0 16 16" fill="none">
                 <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
             </span>
           </div>
         </div>
-
-        <div class="relative z-10 mt-2.5">
-          <h2 class="font-display text-[13px] sm:text-[15px] font-bold text-white leading-snug tracking-tight card-title-clamp group-hover:text-cyan-100 transition-colors">
-            Football Card
-          </h2>
-          <p class="mt-1 text-[11px] sm:text-xs text-slate-200/80 leading-snug card-desc-clamp">
+        <div class="portal-card-body">
+          <h2 class="portal-card-title">Football Card</h2>
+          <p class="portal-card-desc">
             Spot football stars from player cards, ratings, clubs &amp; career stats
           </p>
         </div>
@@ -1587,17 +665,19 @@ body {
         rel="noopener noreferrer"
         data-index="12"
         data-name="Among Us"
+        data-categories="games"
+        data-keywords="among us impostor social deduction tasks crewmate"
         data-aura="rgba(248, 113, 113, 0.26)"
         data-edge="rgba(248, 113, 113, 0.16)"
         data-note="880.00"
-        class="portal-card card-amongus group p-3 sm:p-3.5 min-h-[114px] sm:min-h-[126px] animate-card-12"
+        class="portal-card card-amongus animate-card-12"
       >
         <span class="card-glint" aria-hidden="true"></span>
-        <div class="relative z-10 flex items-center justify-between gap-2">
-          <div class="portal-icon-wrap w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-red-400/15 border border-red-300/35 flex items-center justify-center text-red-300 shadow-[0_6px_18px_rgba(248,113,113,0.26)] shrink-0">
-            <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <div class="portal-card-top">
+          <div class="portal-icon-wrap" aria-hidden="true">
+            <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path
-                d="M9.5 10.5C9.5 6.9 12.1 4.5 15.3 4.5C18.5 4.5 21 6.9 21 10.5V21.5C21 22.6 20.1 23.5 19 23.5H17.6C16.7 23.5 16 22.8 16 21.9V19.8H14V21.9C14 22.8 13.3 23.5 12.4 23.5H11.2C10.2 23.5 9.5 22.7 9.5 21.8V10.5Z"
+                d="M9.5 10.5C9.5 6.9 12.1 4.5 15.3 4.5C18.5 4.5 21 6.9 21 10.5V21.5C21 22.6 20.1 23.5 19 23.5H17.6C16.7 23.5 16 22.8 16 21.9V19.6H14.4V21.9C14.4 22.8 13.7 23.5 12.8 23.5H11.5C10.4 23.5 9.5 22.6 9.5 21.5V10.5Z"
                 stroke="currentColor"
                 stroke-width="1.75"
                 stroke-linejoin="round"
@@ -1621,26 +701,18 @@ body {
               />
             </svg>
           </div>
-          <div class="flex items-center gap-1.5">
-            <span
-              title="Press key = to launch"
-              class="hidden sm:inline-flex items-center justify-center w-5 h-5 rounded-md bg-white/[0.08] border border-white/[0.14] text-[10px] font-semibold text-slate-200 group-hover:border-red-300/55 group-hover:text-red-200 transition-colors"
-            >
-              =
-            </span>
-            <span class="portal-arrow inline-flex items-center justify-center w-6 h-6 rounded-full bg-red-400/20 text-red-200 group-hover:bg-red-400 group-hover:text-slate-950 shrink-0">
-              <svg class="w-3 h-3" viewBox="0 0 16 16" fill="none">
+          <div class="portal-card-meta">
+            <span class="portal-key" title="Press key = to launch" aria-hidden="true">=</span>
+            <span class="portal-arrow" aria-hidden="true">
+              <svg viewBox="0 0 16 16" fill="none">
                 <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
             </span>
           </div>
         </div>
-
-        <div class="relative z-10 mt-2.5">
-          <h2 class="font-display text-[13px] sm:text-[15px] font-bold text-white leading-snug tracking-tight card-title-clamp group-hover:text-red-100 transition-colors">
-            Among Us
-          </h2>
-          <p class="mt-1 text-[11px] sm:text-xs text-slate-200/80 leading-snug card-desc-clamp">
+        <div class="portal-card-body">
+          <h2 class="portal-card-title">Among Us</h2>
+          <p class="portal-card-desc">
             Spot the impostor, complete tasks &amp; test social deduction skills
           </p>
         </div>
@@ -1654,15 +726,17 @@ body {
         rel="noopener noreferrer"
         data-index="13"
         data-name="Mini Games"
+        data-categories="games"
+        data-keywords="mini games arcade challenges movies anime pokemon trivia"
         data-aura="rgba(163, 230, 53, 0.26)"
         data-edge="rgba(163, 230, 53, 0.16)"
         data-note="932.33"
-        class="portal-card card-minigames group p-3 sm:p-3.5 min-h-[114px] sm:min-h-[126px] animate-card-13"
+        class="portal-card card-minigames animate-card-13"
       >
         <span class="card-glint" aria-hidden="true"></span>
-        <div class="relative z-10 flex items-center justify-between gap-2">
-          <div class="portal-icon-wrap w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-lime-400/15 border border-lime-300/35 flex items-center justify-center text-lime-300 shadow-[0_6px_18px_rgba(163,230,53,0.26)] shrink-0">
-            <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <div class="portal-card-top">
+          <div class="portal-icon-wrap" aria-hidden="true">
+            <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path
                 d="M7.5 9.5H20.5C22.4 9.5 23.9 11.1 23.8 13L23.3 18.2C23.1 20.1 21.6 21.5 19.7 21.5C18.5 21.5 17.4 20.9 16.8 19.9L16 18.5H12L11.2 19.9C10.6 20.9 9.5 21.5 8.3 21.5C6.4 21.5 4.9 20.1 4.7 18.2L4.2 13C4.1 11.1 5.6 9.5 7.5 9.5Z"
                 stroke="currentColor"
@@ -1674,26 +748,18 @@ body {
               <circle cx="20.1" cy="15.4" r="1.15" fill="currentColor" />
             </svg>
           </div>
-          <div class="flex items-center gap-1.5">
-            <span
-              title="Press key G to launch"
-              class="hidden sm:inline-flex items-center justify-center w-5 h-5 rounded-md bg-white/[0.08] border border-white/[0.14] text-[10px] font-semibold text-slate-200 group-hover:border-lime-300/55 group-hover:text-lime-200 transition-colors"
-            >
-              G
-            </span>
-            <span class="portal-arrow inline-flex items-center justify-center w-6 h-6 rounded-full bg-lime-400/20 text-lime-200 group-hover:bg-lime-400 group-hover:text-slate-950 shrink-0">
-              <svg class="w-3 h-3" viewBox="0 0 16 16" fill="none">
+          <div class="portal-card-meta">
+            <span class="portal-key" title="Press key G to launch" aria-hidden="true">G</span>
+            <span class="portal-arrow" aria-hidden="true">
+              <svg viewBox="0 0 16 16" fill="none">
                 <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
             </span>
           </div>
         </div>
-
-        <div class="relative z-10 mt-2.5">
-          <h2 class="font-display text-[13px] sm:text-[15px] font-bold text-white leading-snug tracking-tight card-title-clamp group-hover:text-lime-100 transition-colors">
-            Mini Games
-          </h2>
-          <p class="mt-1 text-[11px] sm:text-xs text-slate-200/80 leading-snug card-desc-clamp">
+        <div class="portal-card-body">
+          <h2 class="portal-card-title">Mini Games</h2>
+          <p class="portal-card-desc">
             Quick arcade challenges across movies, anime, Pok&eacute;mon &amp; trivia
           </p>
         </div>
@@ -1707,15 +773,17 @@ body {
         rel="noopener noreferrer"
         data-index="14"
         data-name="Maps Game"
+        data-categories="games"
+        data-keywords="maps geography globe pinpoint locations world geoguessr"
         data-aura="rgba(45, 212, 191, 0.26)"
         data-edge="rgba(45, 212, 191, 0.16)"
         data-note="987.77"
-        class="portal-card card-mapsgame group p-3 sm:p-3.5 min-h-[114px] sm:min-h-[126px] animate-card-14"
+        class="portal-card card-mapsgame animate-card-14"
       >
         <span class="card-glint" aria-hidden="true"></span>
-        <div class="relative z-10 flex items-center justify-between gap-2">
-          <div class="portal-icon-wrap w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-teal-400/15 border border-teal-300/35 flex items-center justify-center text-teal-300 shadow-[0_6px_18px_rgba(45,212,191,0.26)] shrink-0">
-            <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <div class="portal-card-top">
+          <div class="portal-icon-wrap" aria-hidden="true">
+            <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path
                 d="M14 23.5C14 23.5 21 17.4 21 11.5C21 7.63 17.87 4.5 14 4.5C10.13 4.5 7 7.63 7 11.5C7 17.4 14 23.5 14 23.5Z"
                 stroke="currentColor"
@@ -1733,26 +801,18 @@ body {
               />
             </svg>
           </div>
-          <div class="flex items-center gap-1.5">
-            <span
-              title="Press key M to launch"
-              class="hidden sm:inline-flex items-center justify-center w-5 h-5 rounded-md bg-white/[0.08] border border-white/[0.14] text-[10px] font-semibold text-slate-200 group-hover:border-teal-300/55 group-hover:text-teal-200 transition-colors"
-            >
-              M
-            </span>
-            <span class="portal-arrow inline-flex items-center justify-center w-6 h-6 rounded-full bg-teal-400/20 text-teal-200 group-hover:bg-teal-400 group-hover:text-slate-950 shrink-0">
-              <svg class="w-3 h-3" viewBox="0 0 16 16" fill="none">
+          <div class="portal-card-meta">
+            <span class="portal-key" title="Press key M to launch" aria-hidden="true">M</span>
+            <span class="portal-arrow" aria-hidden="true">
+              <svg viewBox="0 0 16 16" fill="none">
                 <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
             </span>
           </div>
         </div>
-
-        <div class="relative z-10 mt-2.5">
-          <h2 class="font-display text-[13px] sm:text-[15px] font-bold text-white leading-snug tracking-tight card-title-clamp group-hover:text-teal-100 transition-colors">
-            Maps Game
-          </h2>
-          <p class="mt-1 text-[11px] sm:text-xs text-slate-200/80 leading-snug card-desc-clamp">
+        <div class="portal-card-body">
+          <h2 class="portal-card-title">Maps Game</h2>
+          <p class="portal-card-desc">
             Explore the globe, pinpoint iconic locations &amp; test geography skills
           </p>
         </div>
@@ -1766,41 +826,35 @@ body {
         rel="noopener noreferrer"
         data-index="15"
         data-name="GuessASAP"
+        data-categories="trivia"
+        data-keywords="guessasap 50s progressive clues global indian icons fast speed"
         data-aura="rgba(245, 158, 11, 0.28)"
         data-edge="rgba(245, 158, 11, 0.16)"
         data-note="1046.50"
-        class="portal-card card-guessasap group p-3 sm:p-3.5 min-h-[114px] sm:min-h-[126px] animate-card-15"
+        class="portal-card card-guessasap animate-card-15"
       >
         <span class="card-glint" aria-hidden="true"></span>
-        <div class="relative z-10 flex items-center justify-between gap-2">
-          <div class="portal-icon-wrap w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-400/15 border border-amber-300/35 flex items-center justify-center text-amber-300 shadow-[0_6px_18px_rgba(245,158,11,0.28)] shrink-0">
-            <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <div class="portal-card-top">
+          <div class="portal-icon-wrap" aria-hidden="true">
+            <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
               <circle cx="14" cy="15.5" r="8.2" stroke="currentColor" stroke-width="1.8" />
               <path d="M11 4.2H17M14 4.2V7.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
               <path d="M14 11.4V15.5L16.9 17.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
               <path d="M20.2 8.2L22 6.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
             </svg>
           </div>
-          <div class="flex items-center gap-1.5">
-            <span
-              title="Press key A to launch"
-              class="hidden sm:inline-flex items-center justify-center w-5 h-5 rounded-md bg-white/[0.08] border border-white/[0.14] text-[10px] font-semibold text-slate-200 group-hover:border-amber-300/55 group-hover:text-amber-200 transition-colors"
-            >
-              A
-            </span>
-            <span class="portal-arrow inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-400/20 text-amber-200 group-hover:bg-amber-400 group-hover:text-slate-950 shrink-0">
-              <svg class="w-3 h-3" viewBox="0 0 16 16" fill="none">
+          <div class="portal-card-meta">
+            <span class="portal-key" title="Press key A to launch" aria-hidden="true">A</span>
+            <span class="portal-arrow" aria-hidden="true">
+              <svg viewBox="0 0 16 16" fill="none">
                 <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
             </span>
           </div>
         </div>
-
-        <div class="relative z-10 mt-2.5">
-          <h2 class="font-display text-[13px] sm:text-[15px] font-bold text-white leading-snug tracking-tight card-title-clamp group-hover:text-amber-100 transition-colors">
-            GuessASAP
-          </h2>
-          <p class="mt-1 text-[11px] sm:text-xs text-slate-200/80 leading-snug card-desc-clamp">
+        <div class="portal-card-body">
+          <h2 class="portal-card-title">GuessASAP</h2>
+          <p class="portal-card-desc">
             50s, 10 progressive clues — guess 300+ global &amp; Indian icons fast
           </p>
         </div>
@@ -1814,40 +868,34 @@ body {
         rel="noopener noreferrer"
         data-index="16"
         data-name="MechaTech"
+        data-categories="games trivia"
+        data-keywords="mechatech coding programming hacking ai ml wpm typing studio developer"
         data-aura="rgba(34, 197, 94, 0.28)"
         data-edge="rgba(34, 197, 94, 0.16)"
         data-note="1108.73"
-        class="portal-card card-mechatech group p-3 sm:p-3.5 min-h-[114px] sm:min-h-[126px] animate-card-16"
+        class="portal-card card-mechatech animate-card-16"
       >
         <span class="card-glint" aria-hidden="true"></span>
-        <div class="relative z-10 flex items-center justify-between gap-2">
-          <div class="portal-icon-wrap w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-green-400/15 border border-green-300/35 flex items-center justify-center text-green-300 shadow-[0_6px_18px_rgba(34,197,94,0.28)] shrink-0">
-            <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <div class="portal-card-top">
+          <div class="portal-icon-wrap" aria-hidden="true">
+            <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
               <rect x="4" y="4" width="20" height="20" rx="4.5" stroke="currentColor" stroke-width="1.8" />
               <path d="M9.5 10.5L13 14L9.5 17.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
               <path d="M15 17.5H19" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
             </svg>
           </div>
-          <div class="flex items-center gap-1.5">
-            <span
-              title="Press key T to launch"
-              class="hidden sm:inline-flex items-center justify-center w-5 h-5 rounded-md bg-white/[0.08] border border-white/[0.14] text-[10px] font-semibold text-slate-200 group-hover:border-green-300/55 group-hover:text-green-200 transition-colors"
-            >
-              T
-            </span>
-            <span class="portal-arrow inline-flex items-center justify-center w-6 h-6 rounded-full bg-green-400/20 text-green-200 group-hover:bg-green-400 group-hover:text-slate-950 shrink-0">
-              <svg class="w-3 h-3" viewBox="0 0 16 16" fill="none">
+          <div class="portal-card-meta">
+            <span class="portal-key" title="Press key T to launch" aria-hidden="true">T</span>
+            <span class="portal-arrow" aria-hidden="true">
+              <svg viewBox="0 0 16 16" fill="none">
                 <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
             </span>
           </div>
         </div>
-
-        <div class="relative z-10 mt-2.5">
-          <h2 class="font-display text-[13px] sm:text-[15px] font-bold text-white leading-snug tracking-tight card-title-clamp group-hover:text-green-100 transition-colors">
-            MechaTech
-          </h2>
-          <p class="mt-1 text-[11px] sm:text-xs text-slate-200/80 leading-snug card-desc-clamp">
+        <div class="portal-card-body">
+          <h2 class="portal-card-title">MechaTech</h2>
+          <p class="portal-card-desc">
             13 coding mini-games, hacking, AI/ML &amp; a WPM code typing studio
           </p>
         </div>
@@ -1861,17 +909,19 @@ body {
         rel="noopener noreferrer"
         data-index="17"
         data-name="Zomborie"
+        data-categories="featured games"
+        data-keywords="zomborie 3d squad bridge shooter zombie hordes bosses endless waves new featured"
         data-aura="rgba(239, 68, 68, 0.28)"
         data-edge="rgba(251, 146, 60, 0.18)"
         data-note="1174.66"
-        class="portal-card portal-featured card-zomborie group p-3 sm:p-3.5 min-h-[114px] sm:min-h-[126px] animate-card-17"
+        class="portal-card portal-featured card-zomborie animate-card-17"
       >
         <span class="featured-top-glow" aria-hidden="true"></span>
         <span class="featured-ambient-fill" aria-hidden="true"></span>
         <span class="card-glint" aria-hidden="true"></span>
-        <div class="relative z-10 flex items-center justify-between gap-2">
-          <div class="portal-icon-wrap w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-red-500/20 border border-red-400/50 flex items-center justify-center text-red-300 shadow-[0_6px_18px_rgba(239,68,68,0.34)] shrink-0">
-            <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <div class="portal-card-top">
+          <div class="portal-icon-wrap" aria-hidden="true">
+            <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
               <circle cx="14" cy="14" r="8.5" stroke="currentColor" stroke-width="1.75" />
               <path d="M14 3.5V7.5M14 20.5V24.5M3.5 14H7.5M20.5 14H24.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
               <circle cx="11.5" cy="13" r="1.2" fill="currentColor" />
@@ -1879,77 +929,59 @@ body {
               <path d="M11.8 17.2H16.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
             </svg>
           </div>
-          <div class="flex items-center gap-1.5">
-            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-red-500/25 border border-red-300/45 text-[9px] font-bold tracking-wider uppercase text-red-100">
-              New
-            </span>
-            <span
-              title="Press key Z to launch"
-              class="hidden sm:inline-flex items-center justify-center w-5 h-5 rounded-md bg-red-400/15 border border-red-300/35 text-[10px] font-semibold text-red-100 group-hover:border-red-300/70 group-hover:text-white transition-colors"
-            >
-              Z
-            </span>
-            <span class="portal-arrow inline-flex items-center justify-center w-6 h-6 rounded-full bg-red-400/25 text-red-100 group-hover:bg-red-400 group-hover:text-slate-950 shrink-0">
-              <svg class="w-3 h-3" viewBox="0 0 16 16" fill="none">
+          <div class="portal-card-meta">
+            <span class="portal-badge portal-badge-featured">New</span>
+            <span class="portal-key" title="Press key Z to launch" aria-hidden="true">Z</span>
+            <span class="portal-arrow" aria-hidden="true">
+              <svg viewBox="0 0 16 16" fill="none">
                 <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
             </span>
           </div>
         </div>
-
-        <div class="relative z-10 mt-2.5">
-          <h2 class="font-display text-[13px] sm:text-[15px] font-bold text-white leading-snug tracking-tight card-title-clamp group-hover:text-red-100 transition-colors">
-            Zomborie
-          </h2>
-          <p class="mt-1 text-[11px] sm:text-xs text-red-100/80 leading-snug card-desc-clamp">
+        <div class="portal-card-body">
+          <h2 class="portal-card-title">Zomborie</h2>
+          <p class="portal-card-desc">
             3D squad bridge shooter — battle zombie hordes, 5 bosses &amp; endless waves
           </p>
         </div>
       </a>
     </section>
 
+    <!-- Empty Filter State -->
+    <div id="portal-empty-state" class="empty-state is-hidden" role="status">
+      <p class="empty-state-title">No destinations match that filter</p>
+      <p class="empty-state-sub">Try another search term or view all 17 portals.</p>
+      <button id="portal-reset-filters" type="button" class="empty-reset-btn">Show all portals</button>
+    </div>
+
     <!-- Subtle Keyboard Shortcut Hint (Desktop only) -->
-    <div class="mt-5 hidden sm:flex flex-col items-center animate-footer">
-      <p class="text-[11px] text-slate-300/75 drop-shadow-[0_1px_6px_rgba(0,0,0,0.7)]">
+    <div class="shortcut-tip animate-footer">
+      <p>
         Tip: Press
-        <kbd class="px-1.5 py-0.5 rounded bg-white/[0.09] border border-white/[0.15] text-slate-100 font-sans">1</kbd>–<kbd class="px-1.5 py-0.5 rounded bg-white/[0.09] border border-white/[0.15] text-slate-100 font-sans">9</kbd>,
-        <kbd class="px-1.5 py-0.5 rounded bg-white/[0.09] border border-white/[0.15] text-slate-100 font-sans">0</kbd>,
-        <kbd class="px-1.5 py-0.5 rounded bg-white/[0.09] border border-white/[0.15] text-slate-100 font-sans">-</kbd>,
-        <kbd class="px-1.5 py-0.5 rounded bg-white/[0.09] border border-white/[0.15] text-slate-100 font-sans">=</kbd>,
-        <kbd class="px-1.5 py-0.5 rounded bg-white/[0.09] border border-white/[0.15] text-slate-100 font-sans">G</kbd>,
-        <kbd class="px-1.5 py-0.5 rounded bg-white/[0.09] border border-white/[0.15] text-slate-100 font-sans">M</kbd>,
-        <kbd class="px-1.5 py-0.5 rounded bg-white/[0.09] border border-white/[0.15] text-slate-100 font-sans">A</kbd>,
-        <kbd class="px-1.5 py-0.5 rounded bg-white/[0.09] border border-white/[0.15] text-slate-100 font-sans">T</kbd>, or
-        <kbd class="px-1.5 py-0.5 rounded bg-white/[0.09] border border-white/[0.15] text-slate-100 font-sans">Z</kbd>
-        to open any portal.
+        <kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd>, <kbd>-</kbd>, <kbd>=</kbd>,
+        <kbd>G</kbd>, <kbd>M</kbd>, <kbd>A</kbd>, <kbd>T</kbd>, or <kbd>Z</kbd>
+        to open any portal · Press <kbd>/</kbd> to search.
       </p>
     </div>
   </main>
 
   <!-- Minimal Status Toast -->
-  <div
-    id="status-toast"
-    role="status"
-    aria-live="polite"
-    class="fixed top-[max(1rem,calc(env(safe-area-inset-top)+0.5rem))] sm:top-5 left-1/2 -translate-x-1/2 z-30 max-w-[calc(100vw-1.5rem)] pointer-events-none opacity-0 -translate-y-3 transition-all duration-300"
-  >
-    <div class="inline-flex items-center gap-2.5 max-w-full px-4 py-2 rounded-full bg-slate-950/85 border border-white/15 backdrop-blur-xl text-xs sm:text-sm font-medium text-slate-100 shadow-2xl">
-      <span class="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.9)] shrink-0"></span>
+  <div id="status-toast" class="status-toast" role="status" aria-live="polite">
+    <div class="status-toast-inner">
+      <span class="status-toast-dot" aria-hidden="true"></span>
       <span id="status-toast-text" class="truncate">Launching portal...</span>
     </div>
   </div>
 
-  <!-- Sleek Minimal Floating Control Pill (Bottom-Center on Phone, Bottom-Right on Desktop) -->
-  <aside
-    aria-label="Backdrop & Audio Controls"
-    class="fixed left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-4 bottom-[max(0.75rem,calc(env(safe-area-inset-bottom)+0.5rem))] sm:bottom-4 z-20 max-w-[calc(100vw-1.25rem)] flex items-center gap-2 sm:gap-2.5 px-3 sm:px-3.5 py-1 sm:py-2 rounded-full bg-slate-950/75 hover:bg-slate-950/90 border border-white/[0.14] backdrop-blur-xl shadow-[0_10px_32px_rgba(0,0,0,0.55)] text-xs text-slate-200 transition-colors"
-  >
-    <label for="blur-slider" class="inline-flex items-center gap-1.5 cursor-pointer select-none text-slate-200 font-medium shrink-0">
-      <svg class="w-3.5 h-3.5 text-amber-300 shrink-0" viewBox="0 0 18 18" fill="none">
+  <!-- Sleek Minimal Floating Control Pill -->
+  <aside aria-label="Backdrop and Audio Controls" class="control-pill">
+    <label for="blur-slider" class="control-label">
+      <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
         <circle cx="9" cy="9" r="3.2" stroke="currentColor" stroke-width="1.5" />
         <circle cx="9" cy="9" r="6.8" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 2.4" />
       </svg>
-      <span class="hidden sm:inline">Blur</span>
+      <span class="control-desktop-text">Blur</span>
     </label>
 
     <input
@@ -1963,1006 +995,48 @@ body {
       class="blur-slider"
     />
 
-    <span id="blur-value" class="w-8 sm:w-9 text-right tabular-nums text-[11px] font-semibold text-amber-200 shrink-0">9px</span>
+    <span id="blur-value" class="blur-value">9px</span>
+    <span class="control-divider" aria-hidden="true"></span>
 
-    <span class="h-3.5 w-px bg-white/15 shrink-0" aria-hidden="true"></span>
-
-    <!-- Subtle Hover Chimes Toggle -->
     <button
       id="sound-toggle"
       type="button"
       aria-pressed="true"
+      aria-label="Mute hover chimes"
       title="Toggle gentle hover chimes"
-      class="inline-flex items-center justify-center w-9 h-9 sm:w-7 sm:h-7 rounded-full bg-white/[0.08] hover:bg-white/[0.16] text-amber-300 hover:text-amber-200 cursor-pointer transition-colors shrink-0"
+      class="pill-btn"
     >
-      <svg id="sound-icon-on" class="w-3.5 h-3.5" viewBox="0 0 18 18" fill="none">
+      <svg id="sound-icon-on" viewBox="0 0 18 18" fill="none" aria-hidden="true">
         <path d="M3.5 7H6.2L9.8 4V14L6.2 11H3.5V7Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
         <path d="M12.4 6.5C13.3 7.4 13.3 10.6 12.4 11.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
         <path d="M14.3 4.8C16 6.8 16 11.2 14.3 13.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
       </svg>
-      <svg id="sound-icon-off" class="w-3.5 h-3.5 hidden text-slate-400" viewBox="0 0 18 18" fill="none">
+      <svg id="sound-icon-off" class="is-hidden" viewBox="0 0 18 18" fill="none" aria-hidden="true">
         <path d="M3.5 7H6.2L9.8 4V14L6.2 11H3.5V7Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
         <path d="M12.5 7L15.5 11M15.5 7L12.5 11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
       </svg>
     </button>
 
-    <!-- Local Video Picker (Loads your .mp4 immediately if previewing in sandbox) -->
-    <label
-      for="video-file-input"
-      title="Load or replace background video (.mp4 / .webm)"
-      class="inline-flex items-center justify-center gap-1.5 w-9 h-9 sm:w-auto sm:h-auto sm:px-2.5 sm:py-1 rounded-full bg-white/[0.08] hover:bg-white/[0.16] text-slate-100 hover:text-white cursor-pointer transition-colors shrink-0"
+    <button
+      id="video-picker-btn"
+      type="button"
+      aria-label="Load custom background video"
+      title="Load or replace background video (.mp4 / .webm / .ogg)"
+      class="pill-btn pill-btn-video"
     >
-      <svg class="w-3.5 h-3.5 text-amber-300" viewBox="0 0 18 18" fill="none">
+      <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
         <rect x="2.5" y="4" width="9.5" height="10" rx="2" stroke="currentColor" stroke-width="1.4" />
         <path d="M12 7.3L15.5 5.3V12.7L12 10.7V7.3Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
       </svg>
-      <span class="hidden sm:inline font-medium">Video</span>
-    </label>
+      <span class="control-desktop-text">Video</span>
+    </button>
     <input
       id="video-file-input"
       type="file"
-      accept="video/mp4,video/webm,video/*"
-      class="hidden"
+      accept="video/mp4,video/webm,video/ogg"
+      class="sr-only"
+      tabindex="-1"
     />
   </aside>
-
-  <script>
-    (function () {
-      'use strict';
-
-      const prefersReducedMotion =
-        window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const isCoarseTouch =
-        window.matchMedia && window.matchMedia('(hover: none), (pointer: coarse)').matches;
-
-      // =========================================================================
-      // 0. Mobile Viewport & Keyboard Stability Guard
-      // =========================================================================
-      let lastStableWidth = window.innerWidth || document.documentElement.clientWidth || 0;
-      let savedScrollY = 0;
-
-      function isTextInputElement(el) {
-        if (!el || el.nodeType !== 1) return false;
-        if (el.isContentEditable) return true;
-        const tag = el.tagName;
-        if (tag === 'TEXTAREA' || tag === 'SELECT') return true;
-        if (tag === 'INPUT') {
-          const type = (el.type || 'text').toLowerCase();
-          return !['checkbox', 'radio', 'range', 'button', 'submit', 'reset', 'file', 'color'].includes(type);
-        }
-        return false;
-      }
-
-      function updateStableVh(force) {
-        const curWidth = window.innerWidth || document.documentElement.clientWidth || 0;
-        if (!force && curWidth === lastStableWidth) return;
-        if (!force && isTextInputElement(document.activeElement)) return;
-        lastStableWidth = curWidth;
-        const vh = (window.innerHeight || document.documentElement.clientHeight || 0) * 0.01;
-        if (vh > 0) {
-          document.documentElement.style.setProperty('--stable-vh', `${vh.toFixed(4)}px`);
-        }
-      }
-
-      updateStableVh(true);
-
-      document.addEventListener('focusin', (e) => {
-        if (isTextInputElement(e.target)) {
-          savedScrollY = window.scrollY || window.pageYOffset || 0;
-        }
-      });
-
-      document.addEventListener('focusout', (e) => {
-        if (isTextInputElement(e.target)) {
-          setTimeout(() => {
-            if (!isTextInputElement(document.activeElement)) {
-              const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-              const targetY = Math.min(savedScrollY, maxScroll);
-              if (Math.abs((window.scrollY || 0) - targetY) > 2) {
-                window.scrollTo({ top: targetY, behavior: 'auto' });
-              }
-            }
-          }, 120);
-        }
-      });
-
-      window.addEventListener(
-        'orientationchange',
-        () => {
-          setTimeout(() => {
-            updateStableVh(true);
-            if (!bgVideoActive) resizeGalaxyFallback();
-            resizeShootingCanvas();
-            if (!isCoarseTouch) resizeSparkleCanvas();
-          }, 220);
-        },
-        { passive: true }
-      );
-
-      // =========================================================================
-      // 1. Toast Notification Helper
-      // =========================================================================
-      const statusToast = document.getElementById('status-toast');
-      const statusToastText = document.getElementById('status-toast-text');
-      let toastTimer = null;
-
-      function showToast(message, duration = 2200) {
-        if (!statusToast || !statusToastText) return;
-        statusToastText.textContent = message;
-        statusToast.classList.remove('opacity-0', '-translate-y-3');
-        statusToast.classList.add('opacity-100', 'translate-y-0');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          statusToast.classList.add('opacity-0', '-translate-y-3');
-          statusToast.classList.remove('opacity-100', 'translate-y-0');
-        }, duration);
-      }
-
-      // =========================================================================
-      // 2. Subtle Web Audio Cosmic Hover & Launch Chimes
-      // =========================================================================
-      const soundToggle = document.getElementById('sound-toggle');
-      const soundIconOn = document.getElementById('sound-icon-on');
-      const soundIconOff = document.getElementById('sound-icon-off');
-      let soundEnabled = true;
-      let audioCtx = null;
-
-      function getAudioContext() {
-        try {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (!AudioCtx) return null;
-          if (!audioCtx) audioCtx = new AudioCtx();
-          if (audioCtx.state === 'suspended') {
-            audioCtx.resume().catch(() => {});
-          }
-          return audioCtx;
-        } catch (err) {
-          return null;
-        }
-      }
-
-      function playCosmicTone(freq = 587.33, volume = 0.02, duration = 0.2) {
-        if (!soundEnabled) return;
-        try {
-          const ctx = getAudioContext();
-          if (!ctx || ctx.state !== 'running') return;
-          const now = ctx.currentTime;
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, now);
-          osc.frequency.exponentialRampToValueAtTime(freq * 1.03, now + duration);
-
-          gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.linearRampToValueAtTime(volume, now + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now);
-          osc.stop(now + duration + 0.02);
-        } catch (err) {
-          // Silently ignore audio autoplay restrictions
-        }
-      }
-
-      window.addEventListener('pointerdown', () => getAudioContext(), { once: true });
-
-      if (soundToggle) {
-        soundToggle.addEventListener('click', () => {
-          soundEnabled = !soundEnabled;
-          soundToggle.setAttribute('aria-pressed', String(soundEnabled));
-          if (soundIconOn) soundIconOn.classList.toggle('hidden', !soundEnabled);
-          if (soundIconOff) soundIconOff.classList.toggle('hidden', soundEnabled);
-          if (soundEnabled) {
-            getAudioContext();
-            playCosmicTone(659.25, 0.025, 0.2);
-          }
-          showToast(soundEnabled ? 'Hover chimes enabled' : 'Hover chimes muted', 1400);
-        });
-      }
-
-      // =========================================================================
-      // 3. Background Galaxy Video Loader, Instant Canvas Fallback & Blur Slider
-      // =========================================================================
-      const bgVideo = document.getElementById('bg-video');
-      const galaxyFallbackCanvas = document.getElementById('galaxy-fallback-canvas');
-      const galaxyFallbackCtx = galaxyFallbackCanvas ? galaxyFallbackCanvas.getContext('2d') : null;
-      const blurSlider = document.getElementById('blur-slider');
-      const blurValue = document.getElementById('blur-value');
-      const videoFileInput = document.getElementById('video-file-input');
-      const videoDropOverlay = document.getElementById('video-drop-overlay');
-      const backdropModeLabel = document.getElementById('backdrop-mode-label');
-      let customVideoObjectUrl = null;
-      let bgVideoActive = false;
-
-      function updateBlur(val) {
-        const numeric = parseFloat(val);
-        const clamped = Number.isNaN(numeric) ? 9 : Math.max(0, Math.min(24, numeric));
-        document.documentElement.style.setProperty('--bg-blur', `${clamped}px`);
-        if (blurValue) blurValue.textContent = `${clamped}px`;
-      }
-
-      if (blurSlider) {
-        updateBlur(blurSlider.value);
-        blurSlider.addEventListener('input', (e) => updateBlur(e.target.value));
-      }
-
-      // Lightweight live dark-but-bright galaxy canvas while MP4 buffers or if autoplay is paused
-      let galW = 1;
-      let galH = 1;
-      const galArms = Array.from({ length: 140 }, (_, i) => {
-        const arm = i % 3;
-        const frac = (i / 140);
-        const angle = arm * ((Math.PI * 2) / 3) + frac * 5.2 + (Math.sin(i * 12.9898) * 0.45);
-        const palette = [
-          [255, 226, 150],
-          [56, 218, 248],
-          [217, 70, 239],
-          [165, 180, 252],
-        ];
-        return {
-          angle,
-          radius: 0.05 + frac * 0.44,
-          size: 1.4 + (1 - frac) * 3.8,
-          col: palette[i % palette.length],
-          alpha: 0.25 + (1 - frac) * 0.55,
-        };
-      });
-
-      function resizeGalaxyFallback() {
-        if (!galaxyFallbackCanvas || !galaxyFallbackCtx) return;
-        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-        galW = Math.max(1, window.innerWidth || document.documentElement.clientWidth || 1);
-        galH = Math.max(1, window.innerHeight || document.documentElement.clientHeight || 1);
-        galaxyFallbackCanvas.width = Math.floor(galW * dpr);
-        galaxyFallbackCanvas.height = Math.floor(galH * dpr);
-        galaxyFallbackCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
-
-      function renderGalaxyFallback(ts) {
-        if (!galaxyFallbackCtx || bgVideoActive) return;
-        if (galW <= 1 || galH <= 1) resizeGalaxyFallback();
-        const t = (ts || performance.now()) * 0.00018;
-        const cx = galW * 0.5;
-        const cy = galH * 0.48;
-        const span = Math.min(galW, galH);
-
-        galaxyFallbackCtx.globalCompositeOperation = 'source-over';
-        galaxyFallbackCtx.fillStyle = '#03040a';
-        galaxyFallbackCtx.fillRect(0, 0, galW, galH);
-
-        galaxyFallbackCtx.globalCompositeOperation = 'screen';
-        const blobs = [
-          { x: cx, y: cy, r: span * 0.42, c0: 'rgba(255, 224, 152, 0.45)', c1: 'rgba(245, 158, 11, 0.16)' },
-          { x: cx - span * 0.22 * Math.cos(t), y: cy - span * 0.12 * Math.sin(t), r: span * 0.46, c0: 'rgba(34, 211, 238, 0.34)', c1: 'rgba(59, 130, 246, 0.1)' },
-          { x: cx + span * 0.24 * Math.cos(t * 0.9), y: cy + span * 0.14 * Math.sin(t * 0.9), r: span * 0.48, c0: 'rgba(217, 70, 239, 0.32)', c1: 'rgba(129, 140, 248, 0.12)' },
-        ];
-        blobs.forEach((b) => {
-          const g = galaxyFallbackCtx.createRadialGradient(b.x, b.y, 4, b.x, b.y, b.r);
-          g.addColorStop(0, b.c0);
-          g.addColorStop(0.5, b.c1);
-          g.addColorStop(1, 'rgba(0,0,0,0)');
-          galaxyFallbackCtx.fillStyle = g;
-          galaxyFallbackCtx.fillRect(0, 0, galW, galH);
-        });
-
-        for (let i = 0; i < galArms.length; i++) {
-          const st = galArms[i];
-          const a = st.angle + (prefersReducedMotion ? 0 : t * 0.55);
-          const x = cx + Math.cos(a) * st.radius * galW * 0.86;
-          const y = cy + Math.sin(a) * st.radius * galH * 0.72;
-          const g = galaxyFallbackCtx.createRadialGradient(x, y, 0, x, y, st.size * 3.5);
-          g.addColorStop(0, `rgba(${st.col[0]}, ${st.col[1]}, ${st.col[2]}, ${st.alpha.toFixed(2)})`);
-          g.addColorStop(1, 'rgba(0,0,0,0)');
-          galaxyFallbackCtx.fillStyle = g;
-          galaxyFallbackCtx.beginPath();
-          galaxyFallbackCtx.arc(x, y, st.size * 3.5, 0, Math.PI * 2);
-          galaxyFallbackCtx.fill();
-        }
-
-        if (!prefersReducedMotion) {
-          requestAnimationFrame(renderGalaxyFallback);
-        }
-      }
-
-      function markVideoReady(labelText) {
-        if (!bgVideo) return;
-        bgVideo.classList.add('is-playing');
-        bgVideoActive = true;
-        bgVideo.play().catch(() => {});
-        if (backdropModeLabel && labelText) {
-          backdropModeLabel.textContent = labelText;
-        }
-      }
-
-      if (bgVideo) {
-        bgVideo.addEventListener('playing', () => {
-          markVideoReady('Live Galaxy Video · 17 Destinations');
-        });
-        bgVideo.addEventListener('loadeddata', () => {
-          markVideoReady('Live Galaxy Video · 17 Destinations');
-        });
-        bgVideo.addEventListener('canplay', () => {
-          markVideoReady('Live Galaxy Video · 17 Destinations');
-        });
-        if (bgVideo.readyState >= 2) {
-          markVideoReady('Live Galaxy Video · 17 Destinations');
-        }
-      }
-
-      function loadLocalVideoFile(file) {
-        if (!file || !bgVideo) return;
-        if (!file.type || !file.type.startsWith('video/')) {
-          showToast('Please select a valid video file (.mp4 or .webm)', 2400);
-          return;
-        }
-        try {
-          if (customVideoObjectUrl) {
-            URL.revokeObjectURL(customVideoObjectUrl);
-          }
-          customVideoObjectUrl = URL.createObjectURL(file);
-          bgVideo.src = customVideoObjectUrl;
-          bgVideo.load();
-          bgVideo
-            .play()
-            .then(() => {
-              markVideoReady('Custom Video Active · 17 Destinations');
-              showToast(`Loaded "${file.name}"`, 2200);
-            })
-            .catch(() => {
-              markVideoReady('Custom Video Ready · 17 Destinations');
-            });
-        } catch (err) {
-          showToast('Could not load that video file', 2200);
-        }
-      }
-
-      if (videoFileInput) {
-        videoFileInput.addEventListener('change', (e) => {
-          const file = e.target.files && e.target.files[0];
-          if (file) loadLocalVideoFile(file);
-          e.target.value = '';
-        });
-      }
-
-      // Drag-and-drop video replacement onto window
-      let dragDepth = 0;
-      window.addEventListener('dragenter', (e) => {
-        if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) {
-          dragDepth++;
-          if (videoDropOverlay) videoDropOverlay.classList.add('is-visible');
-        }
-      });
-
-      window.addEventListener('dragover', (e) => {
-        e.preventDefault();
-      });
-
-      window.addEventListener('dragleave', () => {
-        dragDepth = Math.max(0, dragDepth - 1);
-        if (dragDepth === 0 && videoDropOverlay) {
-          videoDropOverlay.classList.remove('is-visible');
-        }
-      });
-
-      window.addEventListener('drop', (e) => {
-        e.preventDefault();
-        dragDepth = 0;
-        if (videoDropOverlay) videoDropOverlay.classList.remove('is-visible');
-        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-        if (file) loadLocalVideoFile(file);
-      });
-
-      // =========================================================================
-      // 4. Subtle Shooting Stars Canvas (No Static Background Stars)
-      // =========================================================================
-      const shootingCanvas = document.getElementById('shooting-stars-canvas');
-      const shootingCtx = shootingCanvas ? shootingCanvas.getContext('2d') : null;
-      let shootW = 1;
-      let shootH = 1;
-      let shootingStars = [];
-      let nextShootDelay = 2400;
-      let lastShootTimestamp = 0;
-
-      function resizeShootingCanvas() {
-        if (!shootingCanvas || !shootingCtx) return;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        shootW = Math.max(1, window.innerWidth || document.documentElement.clientWidth || 1);
-        shootH = Math.max(1, window.innerHeight || document.documentElement.clientHeight || 1);
-        shootingCanvas.width = Math.floor(shootW * dpr);
-        shootingCanvas.height = Math.floor(shootH * dpr);
-        shootingCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
-
-      function spawnShootingStar() {
-        const fromLeft = Math.random() < 0.6;
-        const startX = fromLeft ? Math.random() * shootW * 0.65 : shootW * (0.35 + Math.random() * 0.65);
-        const startY = Math.random() * shootH * 0.42;
-        const angle = fromLeft ? 0.34 + Math.random() * 0.28 : Math.PI - (0.34 + Math.random() * 0.28);
-        const speed = 520 + Math.random() * 360;
-        shootingStars.push({
-          x: startX,
-          y: startY,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          length: 95 + Math.random() * 90,
-          life: 0,
-          maxLife: 0.72 + Math.random() * 0.45,
-          width: 1.2 + Math.random() * 0.9,
-        });
-      }
-
-      function renderShootingStars(timestamp) {
-        if (!shootingCtx) return;
-        const safeTime = Number.isFinite(timestamp) ? timestamp : performance.now();
-        const dt = lastShootTimestamp ? Math.min(0.05, Math.max(0.001, (safeTime - lastShootTimestamp) / 1000)) : 0.016;
-        lastShootTimestamp = safeTime;
-
-        if (shootW <= 1 || shootH <= 1) {
-          resizeShootingCanvas();
-        }
-
-        shootingCtx.clearRect(0, 0, shootW, shootH);
-
-        if (!prefersReducedMotion) {
-          nextShootDelay -= dt * 1000;
-          if (nextShootDelay <= 0 && shootingStars.length < 2) {
-            spawnShootingStar();
-            nextShootDelay = 4200 + Math.random() * 5600;
-          }
-        }
-
-        for (let i = shootingStars.length - 1; i >= 0; i--) {
-          const s = shootingStars[i];
-          s.life += dt;
-          if (s.life >= s.maxLife) {
-            shootingStars.splice(i, 1);
-            continue;
-          }
-
-          s.x += s.vx * dt;
-          s.y += s.vy * dt;
-
-          const progress = s.life / s.maxLife;
-          const fade = Math.sin(progress * Math.PI);
-          const mag = Math.hypot(s.vx, s.vy) || 1;
-          const tailX = s.x - (s.vx / mag) * s.length;
-          const tailY = s.y - (s.vy / mag) * s.length;
-
-          if (!Number.isFinite(s.x) || !Number.isFinite(s.y) || !Number.isFinite(tailX) || !Number.isFinite(tailY)) {
-            shootingStars.splice(i, 1);
-            continue;
-          }
-
-          const grad = shootingCtx.createLinearGradient(s.x, s.y, tailX, tailY);
-          grad.addColorStop(0, `rgba(255, 250, 232, ${(0.82 * fade).toFixed(3)})`);
-          grad.addColorStop(0.3, `rgba(253, 214, 138, ${(0.38 * fade).toFixed(3)})`);
-          grad.addColorStop(1, 'rgba(253, 214, 138, 0)');
-
-          shootingCtx.strokeStyle = grad;
-          shootingCtx.lineWidth = s.width;
-          shootingCtx.lineCap = 'round';
-          shootingCtx.beginPath();
-          shootingCtx.moveTo(s.x, s.y);
-          shootingCtx.lineTo(tailX, tailY);
-          shootingCtx.stroke();
-
-          // Soft head glow
-          const headGrad = shootingCtx.createRadialGradient(s.x, s.y, 0, s.x, s.y, 5.5);
-          headGrad.addColorStop(0, `rgba(255, 253, 245, ${(0.75 * fade).toFixed(3)})`);
-          headGrad.addColorStop(1, 'rgba(255, 253, 245, 0)');
-          shootingCtx.fillStyle = headGrad;
-          shootingCtx.beginPath();
-          shootingCtx.arc(s.x, s.y, 5.5, 0, Math.PI * 2);
-          shootingCtx.fill();
-        }
-
-        requestAnimationFrame(renderShootingStars);
-      }
-
-      // =========================================================================
-      // 5. Blurred Mouse-Following Circle, Whisper Dust Trail & Smooth Parallax
-      // =========================================================================
-      const cursorAura = document.getElementById('cursor-aura');
-      const magicRing = document.getElementById('magic-cursor-ring');
-      const magicDot = document.getElementById('magic-cursor-dot');
-      const sparkleCanvas = document.getElementById('sparkle-canvas');
-      const sparkleCtx = sparkleCanvas ? sparkleCanvas.getContext('2d') : null;
-
-      let sparkleW = 1;
-      let sparkleH = 1;
-      let dustParticles = [];
-
-      const pointer = {
-        x: window.innerWidth * 0.5,
-        y: window.innerHeight * 0.5,
-        visible: false,
-      };
-
-      const smoothAura = { x: pointer.x, y: pointer.y };
-      const smoothRing = { x: pointer.x, y: pointer.y };
-      const smoothDot = { x: pointer.x, y: pointer.y };
-      const smoothParallax = { x: 0, y: 0 };
-
-      // Smoothly interpolated ambient color state
-      const colorState = {
-        auraR: 245, auraG: 185, auraB: 95, auraA: 0.14,
-        targetAuraR: 245, targetAuraG: 185, targetAuraB: 95, targetAuraA: 0.14,
-        edgeR: 129, edgeG: 140, edgeB: 248, edgeA: 0.06,
-        targetEdgeR: 129, targetEdgeG: 140, targetEdgeB: 248, targetEdgeA: 0.06,
-      };
-
-      function parseRgba(str, fallback) {
-        if (!str || typeof str !== 'string') return fallback;
-        const match = str.match(/[\d.]+/g);
-        if (!match || match.length < 3) return fallback;
-        return {
-          r: Number(match[0]) || fallback.r,
-          g: Number(match[1]) || fallback.g,
-          b: Number(match[2]) || fallback.b,
-          a: match[3] !== undefined ? Number(match[3]) : fallback.a,
-        };
-      }
-
-      function setAmbientTargets(auraStr, edgeStr) {
-        const a = parseRgba(auraStr, { r: 245, g: 185, b: 95, a: 0.14 });
-        const e = parseRgba(edgeStr, { r: 129, g: 140, b: 248, a: 0.06 });
-        colorState.targetAuraR = a.r;
-        colorState.targetAuraG = a.g;
-        colorState.targetAuraB = a.b;
-        colorState.targetAuraA = Math.min(0.22, a.a);
-        colorState.targetEdgeR = e.r;
-        colorState.targetEdgeG = e.g;
-        colorState.targetEdgeB = e.b;
-        colorState.targetEdgeA = Math.min(0.14, e.a);
-      }
-
-      function resetAmbientTargets() {
-        colorState.targetAuraR = 245;
-        colorState.targetAuraG = 185;
-        colorState.targetAuraB = 95;
-        colorState.targetAuraA = 0.14;
-        colorState.targetEdgeR = 129;
-        colorState.targetEdgeG = 140;
-        colorState.targetEdgeB = 248;
-        colorState.targetEdgeA = 0.06;
-      }
-
-      function resizeSparkleCanvas() {
-        if (!sparkleCanvas || !sparkleCtx) return;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        sparkleW = Math.max(1, window.innerWidth || document.documentElement.clientWidth || 1);
-        sparkleH = Math.max(1, window.innerHeight || document.documentElement.clientHeight || 1);
-        sparkleCanvas.width = Math.floor(sparkleW * dpr);
-        sparkleCanvas.height = Math.floor(sparkleH * dpr);
-        sparkleCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
-
-      function spawnDustMote(x, y, count = 1, burst = false) {
-        if (prefersReducedMotion || dustParticles.length > 48) return;
-        for (let i = 0; i < count; i++) {
-          const angle = Math.random() * Math.PI * 2;
-          const speed = burst ? 0.5 + Math.random() * 1.6 : 0.12 + Math.random() * 0.42;
-          dustParticles.push({
-            x: x + (Math.random() - 0.5) * (burst ? 8 : 10),
-            y: y + (Math.random() - 0.5) * (burst ? 8 : 10),
-            vx: Math.cos(angle) * speed,
-            vy: Math.sin(angle) * speed - (burst ? 0.15 : 0.12),
-            radius: burst ? 2.2 + Math.random() * 2.4 : 1.6 + Math.random() * 2.2,
-            alpha: burst ? 0.42 : 0.28,
-            decay: burst ? 0.016 + Math.random() * 0.01 : 0.012 + Math.random() * 0.008,
-            r: Math.round(colorState.auraR),
-            g: Math.round(colorState.auraG),
-            b: Math.round(colorState.auraB),
-          });
-        }
-      }
-
-      let lastDustX = 0;
-      let lastDustY = 0;
-
-      window.addEventListener(
-        'pointermove',
-        (e) => {
-          if (e.pointerType === 'touch') return;
-          pointer.x = e.clientX;
-          pointer.y = e.clientY;
-          if (!pointer.visible) {
-            pointer.visible = true;
-            smoothAura.x = pointer.x;
-            smoothAura.y = pointer.y;
-            smoothRing.x = pointer.x;
-            smoothRing.y = pointer.y;
-            smoothDot.x = pointer.x;
-            smoothDot.y = pointer.y;
-            if (cursorAura) cursorAura.style.opacity = '1';
-            if (magicRing) magicRing.style.opacity = '1';
-            if (magicDot) magicDot.style.opacity = '1';
-          }
-
-          const dist = Math.hypot(pointer.x - lastDustX, pointer.y - lastDustY);
-          if (dist > 26 && e.pointerType !== 'touch') {
-            spawnDustMote(pointer.x, pointer.y, 1, false);
-            lastDustX = pointer.x;
-            lastDustY = pointer.y;
-          }
-        },
-        { passive: true }
-      );
-
-      document.addEventListener('pointerleave', () => {
-        pointer.visible = false;
-        if (cursorAura) cursorAura.style.opacity = '0';
-        if (magicRing) magicRing.style.opacity = '0';
-        if (magicDot) magicDot.style.opacity = '0';
-      });
-
-      window.addEventListener(
-        'pointerdown',
-        (e) => {
-          if (magicRing) magicRing.classList.add('is-clicking');
-          if (e.pointerType !== 'touch') {
-            spawnDustMote(e.clientX, e.clientY, 5, true);
-          }
-        },
-        { passive: true }
-      );
-
-      window.addEventListener(
-        'pointerup',
-        () => {
-          if (magicRing) magicRing.classList.remove('is-clicking');
-        },
-        { passive: true }
-      );
-
-      // =========================================================================
-      // 6. Smooth 3D Pop-Up Card State & Damped Hover Physics
-      // =========================================================================
-      const portalCards = Array.from(document.querySelectorAll('.portal-card'));
-      const cardStates = new Map();
-
-      portalCards.forEach((card) => {
-        const state = {
-          el: card,
-          hovered: false,
-          tiltX: 0,
-          tiltY: 0,
-          targetTiltX: 0,
-          targetTiltY: 0,
-          liftY: 0,
-          targetLiftY: 0,
-          scale: 1,
-          targetScale: 1,
-        };
-        cardStates.set(card, state);
-
-        card.addEventListener('pointerenter', (e) => {
-          if (e.pointerType === 'touch') return;
-          state.hovered = true;
-          state.targetLiftY = -6;
-          state.targetScale = 1.022;
-          if (magicRing) magicRing.classList.add('is-hovering');
-          if (magicDot) magicDot.classList.add('is-hovering');
-
-          setAmbientTargets(card.dataset.aura, card.dataset.edge);
-
-          const note = parseFloat(card.dataset.note);
-          if (Number.isFinite(note)) {
-            playCosmicTone(note, 0.016, 0.18);
-          }
-        });
-
-        card.addEventListener('pointermove', (e) => {
-          if (e.pointerType === 'touch') return;
-          const rect = card.getBoundingClientRect();
-          if (rect.width <= 0 || rect.height <= 0) return;
-
-          const relX = (e.clientX - rect.left) / rect.width;
-          const relY = (e.clientY - rect.top) / rect.height;
-
-          card.style.setProperty('--mouse-x', `${(relX * 100).toFixed(1)}%`);
-          card.style.setProperty('--mouse-y', `${(relY * 100).toFixed(1)}%`);
-
-          if (!prefersReducedMotion) {
-            state.targetTiltY = (relX - 0.5) * 8;
-            state.targetTiltX = (0.5 - relY) * 8;
-          }
-        });
-
-        card.addEventListener('pointerleave', () => {
-          state.hovered = false;
-          state.targetTiltX = 0;
-          state.targetTiltY = 0;
-          state.targetLiftY = 0;
-          state.targetScale = 1;
-          if (magicRing) magicRing.classList.remove('is-hovering');
-          if (magicDot) magicDot.classList.remove('is-hovering');
-          resetAmbientTargets();
-        });
-
-        card.addEventListener('focus', () => {
-          state.targetLiftY = -8;
-          state.targetScale = 1.02;
-          setAmbientTargets(card.dataset.aura, card.dataset.edge);
-        });
-
-        card.addEventListener('blur', () => {
-          if (!state.hovered) {
-            state.targetLiftY = 0;
-            state.targetScale = 1;
-            resetAmbientTargets();
-          }
-        });
-
-        card.addEventListener('click', () => {
-          const name = card.dataset.name || 'portal';
-          const note = parseFloat(card.dataset.note) || 659.25;
-          playCosmicTone(note * 1.25, 0.024, 0.24);
-          showToast(`Opening ${name}...`, 1900);
-        });
-      });
-
-      const lastRootVars = {
-        auraRgb: '',
-        auraAlpha: '',
-        edgeRgb: '',
-        edgeAlpha: '',
-        parallaxX: '',
-        parallaxY: '',
-      };
-
-      function renderInteractiveLoop() {
-        // 1. Smoothly lerp ambient aura & edge colors
-        const colorLerp = 0.07;
-        colorState.auraR += (colorState.targetAuraR - colorState.auraR) * colorLerp;
-        colorState.auraG += (colorState.targetAuraG - colorState.auraG) * colorLerp;
-        colorState.auraB += (colorState.targetAuraB - colorState.auraB) * colorLerp;
-        colorState.auraA += (colorState.targetAuraA - colorState.auraA) * colorLerp;
-
-        colorState.edgeR += (colorState.targetEdgeR - colorState.edgeR) * colorLerp;
-        colorState.edgeG += (colorState.targetEdgeG - colorState.edgeG) * colorLerp;
-        colorState.edgeB += (colorState.targetEdgeB - colorState.edgeB) * colorLerp;
-        colorState.edgeA += (colorState.targetEdgeA - colorState.edgeA) * colorLerp;
-
-        const rootStyle = document.documentElement.style;
-        const nextAuraRgb = `${Math.round(colorState.auraR)}, ${Math.round(colorState.auraG)}, ${Math.round(colorState.auraB)}`;
-        const nextAuraAlpha = colorState.auraA.toFixed(3);
-        const nextEdgeRgb = `${Math.round(colorState.edgeR)}, ${Math.round(colorState.edgeG)}, ${Math.round(colorState.edgeB)}`;
-        const nextEdgeAlpha = colorState.edgeA.toFixed(3);
-
-        if (nextAuraRgb !== lastRootVars.auraRgb) {
-          rootStyle.setProperty('--aura-rgb', nextAuraRgb);
-          lastRootVars.auraRgb = nextAuraRgb;
-        }
-        if (nextAuraAlpha !== lastRootVars.auraAlpha) {
-          rootStyle.setProperty('--aura-alpha', nextAuraAlpha);
-          lastRootVars.auraAlpha = nextAuraAlpha;
-        }
-        if (nextEdgeRgb !== lastRootVars.edgeRgb) {
-          rootStyle.setProperty('--edge-rgb', nextEdgeRgb);
-          lastRootVars.edgeRgb = nextEdgeRgb;
-        }
-        if (nextEdgeAlpha !== lastRootVars.edgeAlpha) {
-          rootStyle.setProperty('--edge-alpha', nextEdgeAlpha);
-          lastRootVars.edgeAlpha = nextEdgeAlpha;
-        }
-
-        // 2. Smoothly follow mouse with blurred aura, blurred circle & core
-        if (pointer.visible) {
-          smoothAura.x += (pointer.x - smoothAura.x) * 0.08;
-          smoothAura.y += (pointer.y - smoothAura.y) * 0.08;
-          smoothRing.x += (pointer.x - smoothRing.x) * 0.14;
-          smoothRing.y += (pointer.y - smoothRing.y) * 0.14;
-          smoothDot.x += (pointer.x - smoothDot.x) * 0.34;
-          smoothDot.y += (pointer.y - smoothDot.y) * 0.34;
-
-          if (cursorAura) {
-            cursorAura.style.transform = `translate3d(${smoothAura.x.toFixed(1)}px, ${smoothAura.y.toFixed(1)}px, 0) translate3d(-50%, -50%, 0)`;
-          }
-          if (magicRing) {
-            magicRing.style.transform = `translate3d(${smoothRing.x.toFixed(1)}px, ${smoothRing.y.toFixed(1)}px, 0) translate3d(-50%, -50%, 0)`;
-          }
-          if (magicDot) {
-            magicDot.style.transform = `translate3d(${smoothDot.x.toFixed(1)}px, ${smoothDot.y.toFixed(1)}px, 0) translate3d(-50%, -50%, 0)`;
-          }
-        }
-
-        // 3. Subtle mouse-driven parallax on the blurred video backdrop
-        if (!prefersReducedMotion && !isCoarseTouch && window.innerWidth > 0 && window.innerHeight > 0) {
-          const targetPx = pointer.visible ? ((pointer.x / window.innerWidth) - 0.5) * -18 : 0;
-          const targetPy = pointer.visible ? ((pointer.y / window.innerHeight) - 0.5) * -14 : 0;
-          smoothParallax.x += (targetPx - smoothParallax.x) * 0.05;
-          smoothParallax.y += (targetPy - smoothParallax.y) * 0.05;
-          const nextPx = `${smoothParallax.x.toFixed(2)}px`;
-          const nextPy = `${smoothParallax.y.toFixed(2)}px`;
-          if (nextPx !== lastRootVars.parallaxX) {
-            rootStyle.setProperty('--parallax-x', nextPx);
-            lastRootVars.parallaxX = nextPx;
-          }
-          if (nextPy !== lastRootVars.parallaxY) {
-            rootStyle.setProperty('--parallax-y', nextPy);
-            lastRootVars.parallaxY = nextPy;
-          }
-        }
-
-        // 4. Damped 3D card tilt & lift physics
-        if (!isCoarseTouch) {
-          cardStates.forEach((st) => {
-            const lerp = st.hovered ? 0.14 : 0.1;
-            st.tiltX += (st.targetTiltX - st.tiltX) * lerp;
-            st.tiltY += (st.targetTiltY - st.tiltY) * lerp;
-            st.liftY += (st.targetLiftY - st.liftY) * lerp;
-            st.scale += (st.targetScale - st.scale) * lerp;
-
-            if (
-              Math.abs(st.tiltX) > 0.01 ||
-              Math.abs(st.tiltY) > 0.01 ||
-              Math.abs(st.liftY) > 0.01 ||
-              Math.abs(st.scale - 1) > 0.0005 ||
-              st.hovered
-            ) {
-              st.el.style.setProperty('--tilt-x', `${st.tiltX.toFixed(2)}deg`);
-              st.el.style.setProperty('--tilt-y', `${st.tiltY.toFixed(2)}deg`);
-              st.el.style.setProperty('--lift-y', `${st.liftY.toFixed(2)}px`);
-              st.el.style.setProperty('--card-scale', st.scale.toFixed(4));
-            }
-          });
-        }
-
-        // 5. Render softly blurred cursor dust trail (fine-pointer devices only)
-        if (sparkleCtx && !isCoarseTouch) {
-          if (sparkleW <= 1 || sparkleH <= 1) resizeSparkleCanvas();
-          if (dustParticles.length > 0) {
-            sparkleCtx.clearRect(0, 0, sparkleW, sparkleH);
-
-            for (let i = dustParticles.length - 1; i >= 0; i--) {
-              const p = dustParticles[i];
-              p.x += p.vx;
-              p.y += p.vy;
-              p.vx *= 0.98;
-              p.vy *= 0.98;
-              p.alpha -= p.decay;
-
-              if (p.alpha <= 0.005 || !Number.isFinite(p.x) || !Number.isFinite(p.y)) {
-                dustParticles.splice(i, 1);
-                continue;
-              }
-
-              const g = sparkleCtx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.radius * 2.2);
-              g.addColorStop(0, `rgba(255, 252, 240, ${(p.alpha * 0.9).toFixed(3)})`);
-              g.addColorStop(0.5, `rgba(${p.r}, ${p.g}, ${p.b}, ${(p.alpha * 0.55).toFixed(3)})`);
-              g.addColorStop(1, `rgba(${p.r}, ${p.g}, ${p.b}, 0)`);
-              sparkleCtx.fillStyle = g;
-              sparkleCtx.beginPath();
-              sparkleCtx.arc(p.x, p.y, p.radius * 2.2, 0, Math.PI * 2);
-              sparkleCtx.fill();
-            }
-
-            if (dustParticles.length === 0) {
-              sparkleCtx.clearRect(0, 0, sparkleW, sparkleH);
-            }
-          }
-        }
-
-        requestAnimationFrame(renderInteractiveLoop);
-      }
-
-      // =========================================================================
-      // 7. Smooth Keyboard Shortcuts (1–9, 0, -, =, G, M, A, T, Z)
-      // =========================================================================
-      function launchPortalCard(card) {
-        if (!card) return;
-        const name = card.dataset.name || 'portal';
-        const note = parseFloat(card.dataset.note) || 659.25;
-        const st = cardStates.get(card);
-
-        card.classList.add('is-highlighted');
-        if (st) {
-          st.targetLiftY = -10;
-          st.targetScale = 1.024;
-        }
-        setAmbientTargets(card.dataset.aura, card.dataset.edge);
-        playCosmicTone(note * 1.2, 0.025, 0.24);
-        showToast(`Opening ${name}...`, 2000);
-
-        window.open(card.href, '_blank', 'noopener,noreferrer');
-
-        setTimeout(() => {
-          card.classList.remove('is-highlighted');
-          if (st && !st.hovered) {
-            st.targetLiftY = 0;
-            st.targetScale = 1;
-            resetAmbientTargets();
-          }
-        }, 650);
-      }
-
-      window.addEventListener('keydown', (e) => {
-        if (e.metaKey || e.ctrlKey || e.altKey) return;
-        const tag = (e.target && e.target.tagName) || '';
-        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-
-        if (e.key >= '1' && e.key <= '9') {
-          e.preventDefault();
-          launchPortalCard(document.getElementById(`portal-${e.key}`));
-        } else if (e.key === '0') {
-          e.preventDefault();
-          launchPortalCard(document.getElementById('portal-10'));
-        } else if (e.key === '-') {
-          e.preventDefault();
-          launchPortalCard(document.getElementById('portal-11'));
-        } else if (e.key === '=') {
-          e.preventDefault();
-          launchPortalCard(document.getElementById('portal-12'));
-        } else if (e.key === 'g' || e.key === 'G') {
-          e.preventDefault();
-          launchPortalCard(document.getElementById('portal-13'));
-        } else if (e.key === 'm' || e.key === 'M') {
-          e.preventDefault();
-          launchPortalCard(document.getElementById('portal-14'));
-        } else if (e.key === 'a' || e.key === 'A') {
-          e.preventDefault();
-          launchPortalCard(document.getElementById('portal-15'));
-        } else if (e.key === 't' || e.key === 'T') {
-          e.preventDefault();
-          launchPortalCard(document.getElementById('portal-16'));
-        } else if (e.key === 'z' || e.key === 'Z') {
-          e.preventDefault();
-          launchPortalCard(document.getElementById('portal-17'));
-        }
-      });
-
-      // =========================================================================
-      // 8. Resize Handling & Animation Startup
-      // =========================================================================
-      let visualsStarted = false;
-
-      function startVisuals() {
-        if (visualsStarted) return;
-        visualsStarted = true;
-        resizeGalaxyFallback();
-        resizeShootingCanvas();
-        if (!isCoarseTouch) resizeSparkleCanvas();
-        if (!bgVideoActive) {
-          requestAnimationFrame(renderGalaxyFallback);
-        }
-        requestAnimationFrame(renderShootingStars);
-        requestAnimationFrame(renderInteractiveLoop);
-      }
-
-      let lastResizeWidth = window.innerWidth || document.documentElement.clientWidth || 0;
-
-      window.addEventListener(
-        'resize',
-        () => {
-          const curWidth = window.innerWidth || document.documentElement.clientWidth || 0;
-          const widthChanged = curWidth !== lastResizeWidth;
-          // Ignore height-only resizes while a text input/textarea is focused (virtual keyboard popup)
-          if (!widthChanged && isTextInputElement(document.activeElement)) {
-            return;
-          }
-          if (widthChanged) {
-            lastResizeWidth = curWidth;
-            updateStableVh(false);
-          } else if (isCoarseTouch) {
-            // Avoid canvas flicker/jump on mobile browser URL-bar height shifts
-            return;
-          }
-          if (!bgVideoActive) resizeGalaxyFallback();
-          resizeShootingCanvas();
-          if (!isCoarseTouch) resizeSparkleCanvas();
-        },
-        { passive: true }
-      );
-
-      if (document.readyState === 'loading') {
-        window.addEventListener('DOMContentLoaded', startVisuals);
-      } else {
-        startVisuals();
-      }
-    })();
-  </script>
 </body>
 </html>
