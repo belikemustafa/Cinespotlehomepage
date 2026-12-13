@@ -66,8 +66,7 @@
       background-color: #04050b;
       color: #f8fafc;
       font-family: 'Outfit', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      overscroll-behavior-y: none;
-      overflow-x: hidden;
+      overflow-x: clip;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
     }
@@ -889,7 +888,18 @@
         transition: none;
       }
     }
-  </style>
+  
+/* Mobile scroll fix: keep root viewport as sole vertical scroll container */
+html {
+  overflow-x: clip;
+  overscroll-behavior-y: none;
+}
+body {
+  overflow-x: clip;
+  overflow-y: visible;
+  overscroll-behavior-y: auto;
+}
+</style>
 </head>
 <body class="relative min-h-screen flex flex-col justify-between selection:bg-amber-400/30 selection:text-amber-100">
   <!-- Full-Viewport Blurred Dark-but-Bright Galaxy Video Background -->
