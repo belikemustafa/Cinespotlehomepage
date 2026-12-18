@@ -384,16 +384,19 @@
       customVideoObjectUrl = URL.createObjectURL(file);
       bgVideo.src = customVideoObjectUrl;
       bgVideo.load();
+      const safeName = Array.from(
+        String(file.name || 'video').replace(/[\u0000-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069\u061c]/g, '')
+      ).slice(0, 80).join('') || 'video';
       if (prefersReducedMotion) {
         markVideoReady('Custom Video Loaded · 17 Destinations');
-        showToast(`Loaded "${file.name}"`, 2100);
+        showToast(`Loaded "${safeName}"`, 2100);
         return;
       }
       bgVideo
         .play()
         .then(() => {
           markVideoReady('Custom Video Active · 17 Destinations');
-          showToast(`Loaded "${file.name}"`, 2100);
+          showToast(`Loaded "${safeName}"`, 2100);
         })
         .catch(() => {
           markVideoReady('Custom Video Ready · 17 Destinations');
@@ -1178,7 +1181,8 @@
       return;
     }
 
-    const id = SHORTCUT_MAP[e.key.toLowerCase()];
+    const key = e.key.toLowerCase();
+    const id = Object.prototype.hasOwnProperty.call(SHORTCUT_MAP, key) ? SHORTCUT_MAP[key] : null;
     if (id) {
       e.preventDefault();
       launchPortalCard(document.getElementById(id));
